@@ -65,7 +65,7 @@ function hasFilterEntries(filter: Readonly<Record<string, unknown>>): boolean {
 
 /** One non-empty key-value Catalog filter set. */
 const filterRecordSchema = z
-  .record(filterValueSchema)
+  .record(z.string(), filterValueSchema)
   .refine(hasFilterEntries, 'Catalog filter records cannot be empty')
   .describe('AND conditions keyed by Catalog field or relation path.');
 
@@ -87,7 +87,7 @@ export const fieldsSchema = z
 const orderFieldSchema = z
   .object({
     field: z.string().min(1).describe('Catalog field path used for sorting.'),
-    order: z.nativeEnum(CatalogSortOrder).describe('Ascending or descending sort direction.'),
+    order: z.enum(CatalogSortOrder).describe('Ascending or descending sort direction.'),
   })
   .describe('One Catalog sort field and direction.');
 
@@ -99,7 +99,7 @@ export const queryEntitiesInputSchema = z
     order: z
       .object({
         field: z.string().min(1).describe('Catalog field path used for legacy sorting.'),
-        order: z.nativeEnum(CatalogSortOrder).optional().describe('Sort direction; ascending when omitted.'),
+        order: z.enum(CatalogSortOrder).optional().describe('Sort direction; ascending when omitted.'),
       })
       .describe('Legacy single-field sort order.')
       .optional()
@@ -128,7 +128,7 @@ export const queryEntitiesInputSchema = z
       .describe('Catalog full-text search parameters.')
       .optional()
       .describe('Optional full-text search term and field selection.'),
-    totalItems: z.nativeEnum(CatalogTotalItemsMode).optional().describe('Whether to calculate total item count.'),
+    totalItems: z.enum(CatalogTotalItemsMode).optional().describe('Whether to calculate total item count.'),
     cursor: z.string().min(1).optional().describe('Opaque cursor for the next Catalog query page.'),
   })
   .describe('Backstage Catalog entity query, filtering, projection, sorting, and pagination.');

@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogResult, catalogWritePolicy, destructiveAnnotations } from './shared.js';
 
 const inputSchema = z
-  .object({ uid: z.string().uuid().describe('Catalog entity UID to remove.') })
+  .object({ uid: z.guid().describe('Catalog entity UID to remove.') })
   .describe('Remove one Catalog entity by UID.');
 
 /** Permanently removes one Catalog entity by UID. */

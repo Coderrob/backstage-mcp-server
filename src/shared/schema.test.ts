@@ -43,7 +43,7 @@ import {
  * Checks a Zod object and each named property for a meaningful description.
  * @param schema - Object schema exposed to an MCP caller.
  */
-function expectObjectDescriptions(schema: z.AnyZodObject): void {
+function expectObjectDescriptions(schema: z.ZodObject): void {
   expect(schema.description).toMatch(/\S/);
   const shape: unknown = schema.shape;
   if (typeof shape !== 'object' || shape === null) throw new Error('Expected a Zod object shape');
@@ -82,7 +82,7 @@ describe('shared Backstage schemas', () => {
       if (schema instanceof z.ZodObject) expectObjectDescriptions(schema);
     }
     expectObjectDescriptions(entityRefSchema.options[1]);
-    expectObjectDescriptions(findUsersInputSchema.shape.name.innerType());
+    expectObjectDescriptions(findUsersInputSchema.shape.name);
     expectObjectDescriptions(queryEntitiesInputSchema.shape.order.unwrap());
     expectObjectDescriptions(queryEntitiesInputSchema.shape.fullTextFilter.unwrap());
     expectObjectDescriptions(queryEntitiesInputSchema.shape.orderFields.unwrap().options[0]);

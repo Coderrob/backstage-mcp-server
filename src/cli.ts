@@ -14,6 +14,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { existsSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import { createStderrLogger, type Logger, LogLevel } from '@coderrob/mcp-kernel';
@@ -50,13 +51,15 @@ export function createCliRuntime(): CliRuntime {
 }
 
 /**
- * Reports whether this module is the process entrypoint.
+ * Reports whether this module is the process entrypoint, including when it is started through a link, as package
+ * managers do for globally installed commands.
  * @param moduleUrl - Current module URL.
  * @param executablePath - Script path supplied by Node.js.
  * @returns Whether the module should start the CLI automatically.
  */
 export function isCliEntrypoint(moduleUrl: string, executablePath: string | undefined): boolean {
-  return executablePath !== undefined && moduleUrl === pathToFileURL(executablePath).href;
+  if (executablePath === undefined || !existsSync(executablePath)) return false;
+  return moduleUrl === pathToFileURL(realpathSync(executablePath)).href;
 }
 
 /**

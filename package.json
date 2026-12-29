@@ -4,9 +4,10 @@
   "dependencies": {
     "@backstage/catalog-client": "^1.16.2",
     "@backstage/catalog-model": "^1.10.1",
-    "@coderrob/mcp-kernel": "^0.1.1",
-    "@modelcontextprotocol/sdk": "^1.31.0",
-    "zod": "^3.25.76"
+    "@coderrob/mcp-kernel": "^0.3.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@coderrob/eslint-plugin-zero-tolerance": "^1.2.6",

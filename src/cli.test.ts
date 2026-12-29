@@ -13,7 +13,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { type Logger, LogLevel } from '@coderrob/mcp-kernel';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +42,20 @@ describe('CLI lifecycle', () => {
     expect(resolveLogLevel({ LOG_LEVEL: 'trace' })).toBe(LogLevel.INFO);
     expect(isCliEntrypoint(import.meta.url, fileURLToPath(import.meta.url))).toBe(true);
     expect(isCliEntrypoint(import.meta.url, undefined)).toBe(false);
-    expect(isCliEntrypoint(import.meta.url, fileURLToPath(pathToFileURL('different.js')))).toBe(false);
+    expect(isCliEntrypoint(import.meta.url, 'missing.js')).toBe(false);
+  });
+
+  it('should recognize an entrypoint started through a link', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'backstage-cli-'));
+    const modulePath = fileURLToPath(import.meta.url);
+    const link = join(directory, 'linked');
+    try {
+      symlinkSync(dirname(modulePath), link, 'junction');
+      expect(isCliEntrypoint(import.meta.url, join(link, basename(modulePath)))).toBe(true);
+      expect(isCliEntrypoint(import.meta.url, join(link, 'server.ts'))).toBe(false);
+    } finally {
+      rmSync(directory, { recursive: true });
+    }
   });
 
   it('should create production process bindings', () => {

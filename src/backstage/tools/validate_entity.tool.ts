@@ -21,9 +21,7 @@ import { successOutputSchema } from '../../shared/schema.js';
 import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogOperationPolicy, catalogResult, readAnnotations } from './shared.js';
 
-type JsonValue = boolean | number | string | null | JsonValue[] | { [key: string]: JsonValue };
-
-const jsonValueSchema = z.custom<JsonValue>().describe('JSON-compatible Backstage entity field value.');
+const jsonValueSchema = z.json().describe('JSON-compatible Backstage entity field value.');
 const entitySchema = z
   .object({
     apiVersion: z.string().min(1).describe('Backstage entity API version.'),

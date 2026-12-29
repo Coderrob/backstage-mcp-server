@@ -50,7 +50,7 @@ This is intentionally different from importing a handler and calling it directly
 
 The server composition suite verifies that the published kernel creates, starts, and stops the Backstage application through injected and default transports. Generic kernel behavior is tested and released by the `@coderrob/mcp-kernel` package.
 
-The Backstage plugin suite verifies the complete 13-tool surface and invokes every tool through an official MCP SDK client using a typed Catalog client fake. It checks argument forwarding, compound-reference normalization, cursor semantics, upstream error mapping, and optional lookup behavior.
+The Backstage plugin suite verifies the complete 32-tool surface and invokes every tool through an official MCP SDK client using a typed Catalog client fake. It checks argument forwarding, compound-reference normalization, cursor semantics, upstream error mapping, and optional lookup behavior.
 
 The Backstage adapter suite runs the official `CatalogClient` against an injected fetch boundary. It verifies backend URL normalization, the current `/entities/by-query` contract, bearer authentication, canonical entity-reference routing, and location mutation parameters without requiring a live deployment.
 
@@ -100,14 +100,14 @@ The final stages should report equivalent results to:
 
 ```text
 Test Files  3 passed (3)
-CLI smoke test passed (13 tools, one authenticated call)
-All-tools MCP smoke test passed (13 MCP calls, 13 authenticated Catalog requests)
-MCP Inspector test passed (13 portable tools, one tool call)
+CLI smoke test passed (32 tools, one authenticated call)
+All-tools MCP smoke test passed (32 MCP calls, 32 authenticated Catalog requests)
+MCP Inspector test passed (32 portable tools, one tool call)
 ```
 
 ## Scope and limitations
 
-The automated gate proves that the packaged stdio server discovers and invokes all 13 tools end to end against a deterministic Backstage-compatible HTTP endpoint. It does not claim all of the following:
+The automated gate proves that the packaged stdio server discovers and invokes all 32 tools end to end against a deterministic Backstage-compatible HTTP endpoint. It does not claim all of the following:
 
 - connectivity, permissions, TLS, or entity behavior for a particular Backstage deployment;
 - interoperability with every MCP client implementation; or

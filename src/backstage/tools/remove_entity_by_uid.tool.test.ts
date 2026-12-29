@@ -23,6 +23,9 @@ describe('remove_entity_by_uid tool', () => {
     expect(removeEntityByUidTool.inputSchema.safeParse({ uid: '123e4567-e89b-12d3-a456-426614174000' }).success).toBe(
       true
     );
+    const { inputSchema } = removeEntityByUidTool;
+    expect(inputSchema.safeParse({ uid: '00000000-0000-0000-0000-0000000000a1' }).success).toBe(true);
+    expect(inputSchema.safeParse({ uid: 'service-a' }).success).toBe(false);
     expect(removeEntityByUidTool.description.length).toBeGreaterThan(0);
   });
 });

@@ -8,6 +8,9 @@
 
 ### Fixed
 
+- **Starting through a link**: the command now starts when it is run through a linked path, such as a globally installed package on Linux or macOS. It previously exited without an error and served nothing.
+- **Out-of-date reads**: a lookup that overlaps a Catalog change is no longer cached.
+- **Client disconnects**: the server stops itself when its client disconnects.
 - **Catalog API correctness**: retained the official `@backstage/catalog-client` as the single owner of canonical query serialization, entity-reference chunking, missing-reference normalization, ancestry/facet/location paths, validation bodies, and location dry-run behavior; expanded adapter contract tests to pin those behaviors.
 - **Authentication and Security**: Implemented comprehensive authentication system with AuthManager supporting multiple auth methods (Bearer, OAuth, API keys, Service accounts), automatic token refresh, rate limiting, security auditing, and input sanitization. Added security interceptors to API client and audit logging for all operations.
 - **Response Format Optimization**: Added FormattedTextResponse and MultiContentResponse utilities with specific formatters for entities, entity lists, and locations. Updated key tools to use formatted responses for better LLM interaction while maintaining JSON fallback.
@@ -23,6 +26,8 @@
 
 ### Changed
 
+- Upgraded to `@coderrob/mcp-kernel` 0.3, version 2 of the MCP TypeScript SDK, and Zod 4. Applications that use the exported schemas or `createBackstageServer` need the same major versions.
+- `validate_entity` publishes a complete JSON Schema for entity fields, and tool results use compact JSON text.
 - Extracted the generic MCP runtime and logging contracts into the published `@coderrob/mcp-kernel` dependency; Backstage tools now consume its public package API.
 - Empty Catalog filter records, string values, and value arrays are rejected during MCP input validation instead of becoming silent no-op filters.
 - Updated tool metadata storage to use a global Map instead of Reflect metadata for better compatibility.
