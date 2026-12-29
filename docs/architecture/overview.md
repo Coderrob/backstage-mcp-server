@@ -43,7 +43,8 @@ The kernel registry validates names, plugin uniqueness, feature collisions, and 
 
 - Startup creates the application context, runs plugin setup hooks in declaration order, creates the SDK server, registers compiled features, and connects the selected transport.
 - Invocation links SDK and application cancellation, applies authorization, rate limiting, caching, invalidation, timeout, and middleware behavior, then calls the feature handler.
-- Shutdown is idempotent. It closes the SDK server and disposes plugins and context in reverse ownership order.
+- The application stops itself when its client disconnects.
+- Shutdown is idempotent. It waits up to five seconds for running handlers, closes the SDK server, and disposes plugins and context in reverse ownership order.
 - A startup failure rolls back resources that were already initialized.
 
 ## Dependency direction

@@ -61,6 +61,7 @@ jobs:
       - name: Test MCP stdio protocol with the SDK and Inspector
         run: |
           yarn test:cli
+          yarn test:tools
           yarn test:inspector
 
       - name: Validate build outputs

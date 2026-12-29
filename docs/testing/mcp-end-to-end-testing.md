@@ -90,9 +90,9 @@ This stage supplies an implementation-independent check in addition to the SDK c
 
 ### Complete tool-surface smoke test
 
-`test:tools` runs [`scripts/smoke-all-tools.mjs`](../../scripts/smoke-all-tools.mjs). It starts a deterministic HTTP boundary, launches the packaged `dist/cli.cjs` in a separate child process, connects only through the official MCP SDK's `StdioClientTransport`, lists the tools, and invokes all 13 through `tools/call`.
+`test:tools` runs [`scripts/smoke-all-tools.mjs`](../../scripts/smoke-all-tools.mjs). It starts a deterministic HTTP boundary, launches the packaged `dist/cli.cjs` in a separate child process, connects only through the official MCP SDK's `StdioClientTransport`, lists the tools, and invokes all 32 through `tools/call`.
 
-The smoke client does not import `BackstageCatalogApi`, tool handlers, or a direct HTTP client. The HTTP stub records the 13 requests received from the child server and asserts their method, Catalog route, and server-injected bearer credential. This creates observable evidence for both halves of the end-to-end path: MCP JSON-RPC crossed stdio, and the MCP server—not the test client—crossed the Catalog HTTP boundary.
+The smoke client does not import `BackstageCatalogApi`, tool handlers, or a direct HTTP client. The HTTP stub records the 32 requests received from the child server and asserts their method, Catalog route, and server-injected bearer credential. This creates observable evidence for both halves of the end-to-end path: MCP JSON-RPC crossed stdio, and the MCP server—not the test client—crossed the Catalog HTTP boundary.
 
 ## Expected successful output
 
@@ -125,7 +125,7 @@ $env:BACKSTAGE_TOKEN = '<token>'
 corepack yarn test:live
 ```
 
-The test builds the distribution, launches `dist/cli.cjs` over stdio with the official SDK client, asserts all 13 tool definitions, and calls `get_entities` with `limit: 1` against the configured deployment. It never prints the credential. Do not commit credentials or place them in command arguments. Invoke mutations only where catalog changes are explicitly authorized.
+The test builds the distribution, launches `dist/cli.cjs` over stdio with the official SDK client, asserts all 32 tool definitions, and calls `get_entities` with `limit: 1` against the configured deployment. It never prints the credential. Do not commit credentials or place them in command arguments. Invoke mutations only where catalog changes are explicitly authorized.
 
 ## Complete repository verification
 

@@ -135,14 +135,24 @@ function getUpstreamStatus(error: unknown): number | undefined {
 }
 
 /**
+ * Selects the cause to log, leaving out the response body that Backstage response errors carry.
+ * @param error - Error raised by the official Catalog client.
+ * @param statusCode - Upstream HTTP status, when Backstage responded.
+ * @returns The original error when there was no response, or an error that names only the status.
+ */
+function toLoggableCause(error: unknown, statusCode: number | undefined): unknown {
+  return statusCode === undefined ? error : new Error(`Backstage responded with HTTP status ${String(statusCode)}`);
+}
+
+/**
  * Converts official Catalog response failures into stable MCP errors.
  * @param error - Error raised by the official Catalog client.
  * @param fallbackMessage - Safe message used for other upstream failures.
- * @returns Structured MCP error preserving the original cause.
+ * @returns Structured MCP error whose cause is safe to log.
  */
 export function toCatalogMcpError(error: unknown, fallbackMessage: string): McpHarnessError {
   const statusCode = getUpstreamStatus(error);
-  const options = { cause: error };
+  const options = { cause: toLoggableCause(error, statusCode) };
   const messages: Readonly<Partial<Record<number, readonly [McpErrorCode, string]>>> = {
     [CatalogHttpStatus.UNAUTHORIZED]: [
       McpErrorCode.AUTHENTICATION_REQUIRED,

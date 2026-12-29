@@ -59,7 +59,8 @@ export function createCliRuntime(): CliRuntime {
  */
 export function isCliEntrypoint(moduleUrl: string, executablePath: string | undefined): boolean {
   if (executablePath === undefined || !existsSync(executablePath)) return false;
-  return moduleUrl === pathToFileURL(realpathSync(executablePath)).href;
+  const paths = [executablePath, realpathSync(executablePath)];
+  return paths.some(/** Matches the linked or the real path. */ (path) => pathToFileURL(path).href === moduleUrl);
 }
 
 /**

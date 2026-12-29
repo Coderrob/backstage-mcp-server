@@ -68,6 +68,16 @@ describe('Catalog tool support', () => {
     );
   });
 
+  it('should keep response bodies out of the cause that is logged', () => {
+    const body = new Error('Request failed with status 502 Bad Gateway, <html>internal details</html>');
+    const responseError = Object.assign(new Error('Request failed', { cause: body }), { statusCode: 502 });
+    expect(toCatalogMcpError(responseError, 'safe').cause).toEqual(
+      new Error('Backstage responded with HTTP status 502')
+    );
+    const networkError = new Error('connect ECONNREFUSED');
+    expect(toCatalogMcpError(networkError, 'safe').cause).toBe(networkError);
+  });
+
   it('should map malformed and status-less failures to an upstream error', async () => {
     expect(toCatalogMcpError(null, 'safe')).toMatchObject({ code: McpErrorCode.UPSTREAM_ERROR, message: 'safe' });
     expect(toCatalogMcpError({ statusCode: 'bad' }, 'safe')).toMatchObject({ code: McpErrorCode.UPSTREAM_ERROR });

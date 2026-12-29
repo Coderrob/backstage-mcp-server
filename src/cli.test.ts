@@ -16,7 +16,7 @@
 import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { type Logger, LogLevel } from '@coderrob/mcp-kernel';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +53,8 @@ describe('CLI lifecycle', () => {
       symlinkSync(dirname(modulePath), link, 'junction');
       expect(isCliEntrypoint(import.meta.url, join(link, basename(modulePath)))).toBe(true);
       expect(isCliEntrypoint(import.meta.url, join(link, 'server.ts'))).toBe(false);
+      const linkedPath = join(link, basename(modulePath));
+      expect(isCliEntrypoint(pathToFileURL(linkedPath).href, linkedPath)).toBe(true);
     } finally {
       rmSync(directory, { recursive: true });
     }

@@ -107,7 +107,7 @@ corepack yarn test:mcp
 corepack yarn manifest:check
 ```
 
-`test:mcp` proves discovery and invocation through the packaged stdio server. It includes contract tests, a build, the SDK CLI smoke test, all 13 tool calls against a deterministic Catalog stub, and the independent MCP Inspector check.
+`test:mcp` proves discovery and invocation through the packaged stdio server. It includes contract tests, a build, the SDK CLI smoke test, all 32 tool calls against a deterministic Catalog stub, and the independent MCP Inspector check.
 
 ## Definition checklist
 
