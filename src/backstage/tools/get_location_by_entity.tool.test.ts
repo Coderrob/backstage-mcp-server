@@ -13,14 +13,89 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest';
+import { connectTestClient, McpErrorCode, noopLogger } from '@coderrob/mcp-kernel';
+import { describe, expect, it, vi } from 'vitest';
 
+import { createBackstageServer } from '../../server.js';
+import { AuthType } from '../../shared/constants/backstage-catalog.js';
+import { BackstageCatalogApi } from '../api/backstage-catalog-api.js';
 import { getLocationByEntityTool } from './get_location_by_entity.tool.js';
 
+const INPUT = { entityRef: 'component:default/api' };
+
 describe('get_location_by_entity tool', () => {
-  it('should declares a valid typed MCP contract', () => {
+  it('should declare a valid typed MCP contract', () => {
     expect(getLocationByEntityTool).toMatchObject({ kind: 'tool', name: 'get_location_by_entity' });
     expect(getLocationByEntityTool.inputSchema.safeParse({ entityRef: 'component:default/api' }).success).toBe(true);
-    expect(getLocationByEntityTool.description.length).toBeGreaterThan(0);
+    expect(getLocationByEntityTool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  });
+
+  it('should send the matching Catalog request and return its result', async () => {
+    const fetcher = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: 'location-1', type: 'url', target: 'https://example.test/catalog-info.yaml' }),
+          { status: 200 }
+        )
+      );
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      const result = await connection.client.callTool({ name: getLocationByEntityTool.name, arguments: INPUT });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toEqual({
+        status: 'success',
+        data: { id: 'location-1', type: 'url', target: 'https://example.test/catalog-info.yaml' },
+      });
+      expect(fetcher).toHaveBeenCalledOnce();
+      const request = fetcher.mock.calls[0]?.[0];
+      if (!(request instanceof Request)) throw new Error('Expected a Catalog request');
+      expect(request.method).toBe('GET');
+      expect(request.url).toBe('http://localhost:7007/api/catalog/locations/by-entity/component/default/api');
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should map Catalog rejection to a typed MCP error', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      expect(await connection.client.callTool({ name: getLocationByEntityTool.name, arguments: INPUT })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.INSUFFICIENT_PERMISSIONS } },
+      });
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should report a missing Catalog item as not found', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      expect(await connection.client.callTool({ name: getLocationByEntityTool.name, arguments: INPUT })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.NOT_FOUND } },
+      });
+    } finally {
+      await connection.close();
+    }
   });
 });

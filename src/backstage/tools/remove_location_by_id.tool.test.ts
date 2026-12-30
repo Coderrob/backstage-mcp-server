@@ -13,14 +13,61 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest';
+import { connectTestClient, McpErrorCode, noopLogger } from '@coderrob/mcp-kernel';
+import { describe, expect, it, vi } from 'vitest';
 
+import { createBackstageServer } from '../../server.js';
+import { AuthType } from '../../shared/constants/backstage-catalog.js';
+import { BackstageCatalogApi } from '../api/backstage-catalog-api.js';
 import { removeLocationByIdTool } from './remove_location_by_id.tool.js';
 
+const INPUT = { locationId: 'location-1' };
+
 describe('remove_location_by_id tool', () => {
-  it('should declares a valid typed MCP contract', () => {
+  it('should declare a valid typed MCP contract', () => {
     expect(removeLocationByIdTool).toMatchObject({ kind: 'tool', name: 'remove_location_by_id' });
     expect(removeLocationByIdTool.inputSchema.safeParse({ locationId: 'location-1' }).success).toBe(true);
-    expect(removeLocationByIdTool.description.length).toBeGreaterThan(0);
+    expect(removeLocationByIdTool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+  });
+
+  it('should send the matching Catalog request and return its result', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      const result = await connection.client.callTool({ name: removeLocationByIdTool.name, arguments: INPUT });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toEqual({ status: 'success' });
+      expect(fetcher).toHaveBeenCalledOnce();
+      const request = fetcher.mock.calls[0]?.[0];
+      if (!(request instanceof Request)) throw new Error('Expected a Catalog request');
+      expect(request.method).toBe('DELETE');
+      expect(request.url).toBe('http://localhost:7007/api/catalog/locations/location-1');
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should map Catalog rejection to a typed MCP error', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      expect(await connection.client.callTool({ name: removeLocationByIdTool.name, arguments: INPUT })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.INSUFFICIENT_PERMISSIONS } },
+      });
+    } finally {
+      await connection.close();
+    }
   });
 });

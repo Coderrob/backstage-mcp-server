@@ -41,6 +41,8 @@ Use this page to choose the shortest path to the information you need. Current o
 | Verification        | [MCP end-to-end testing](testing/mcp-end-to-end-testing.md) | How SDK, CLI, every-tool, Inspector, and live checks prove behavior             |
 | Dependencies        | [Dependency management](dependencies/README.md)             | How versions, lockfiles, upgrades, and audits are managed                       |
 
+Each source and documentation folder has its own README. Start with the [source map](../src/README.md) to find code, and the [scripts index](../scripts/README.md) to find checks.
+
 ## Documentation types
 
 - **Guides** describe the current supported way to operate or change the repository.

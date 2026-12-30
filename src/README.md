@@ -1,21 +1,40 @@
-# Source organization
+# Source map
 
-The source tree is grouped by ownership and change reason:
+All production code for the server. Read this page to find the right folder, then read that folder's README before opening files.
 
-- `backstage/` owns Backstage-specific API integration, authentication, catalog tools, and plugin definitions.
-- `shared/` contains Backstage constants, error helpers, and validation implementations.
-- `types/` contains reusable type-only contracts for Backstage, the CLI, authentication, and test fixtures.
-- Root files are package/process entrypoints: `index.ts`, `server.ts`, `cli.ts`, and `generate-manifest.ts`.
+## Where to look
 
-The published `@coderrob/mcp-kernel` dependency owns generic MCP definitions, registration, lifecycle, middleware, results, transports, testing support, protocol constants, and logging contracts.
+| You want to change                                      | Go to                                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| A tool's name, input, or behavior                       | [`backstage/tools/`](backstage/tools/README.md)                                       |
+| How requests reach Backstage, or how they are cancelled | [`backstage/api/`](backstage/api/README.md)                                           |
+| How the token is read or checked                        | [`backstage/auth/`](backstage/auth/README.md)                                         |
+| Input schemas shared by tools                           | [`shared/schema.ts`](shared/README.md)                                                |
+| Names, limits, timeouts, or environment variables       | [`shared/constants/`](shared/constants/README.md)                                     |
+| Interfaces and type aliases                             | [`types/`](types/README.md)                                                           |
+| Generic MCP behavior such as caching or timeouts        | [`@coderrob/mcp-kernel`](https://github.com/Coderrob/mcp-kernel), not this repository |
 
-Every behavioral production module has a colocated `<module>.test.ts` file. Type-only modules under `types/` are exempt because they emit no runtime behavior. The architecture checker enforces this rule, while Vitest enforces at least 95% statements, branches, functions, and lines for every covered file.
+## Files in this folder
 
-## Dependency direction
+| File                   | Role                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `cli.ts`               | Command entrypoint. Starts the stdio server, handles signals, reports start failures   |
+| `server.ts`            | Puts the application together: settings, Catalog client, plugin, middleware, transport |
+| `index.ts`             | Public library exports. Importing it must not start anything                           |
+| `generate-manifest.ts` | Writes `tools-manifest.json` from the tool definitions                                 |
 
-1. `backstage/` may depend on `@coderrob/mcp-kernel`, `shared/`, and `types/`.
-2. Generic MCP behavior and logging contracts must come from `@coderrob/mcp-kernel`; local kernel modules are rejected by the architecture check.
-3. Backstage-specific reusable contracts live in `types/`.
-4. Root entrypoints compose these areas but must not contain reusable domain logic.
+## Path of one tool call
 
-See the [current architecture overview](../docs/architecture/overview.md) for the published package boundary.
+```text
+cli.ts -> server.ts -> kernel (validate, rate limit, cache, timeout)
+       -> backstage/tools/<name>.tool.ts -> backstage/api -> official CatalogClient -> Backstage
+```
+
+## Rules
+
+- `backstage/` may import from `shared/`, `types/`, and the kernel. `shared/` must not import from `backstage/`.
+- Files in this folder only connect the parts. Put reusable logic in a subfolder. No other root modules are allowed.
+- Every module that has behavior needs a `<module>.test.ts` beside it, with at least 95% coverage per file.
+- Nothing may write to stdout, which carries MCP messages. Log through the injected logger, which uses stderr.
+
+`corepack yarn architecture:check` enforces the layout. See the [architecture overview](../docs/architecture/overview.md) for the full picture.

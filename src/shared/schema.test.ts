@@ -53,7 +53,7 @@ function findUndescribed(schema: Readonly<z.ZodType>): string[] {
 }
 
 describe('shared Backstage schemas', () => {
-  it('should describes every exported object and nested property', () => {
+  it('should describe every exported object and nested property', () => {
     const schemas = [
       annotationLookupInputSchema,
       apiLookupInputSchema,

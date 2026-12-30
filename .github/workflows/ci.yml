@@ -31,7 +31,10 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Validate curated knowledge and skills
+      - name: Check formatting
+        run: yarn format:check
+
+      - name: Validate curated knowledge, READMEs, and skills
         run: yarn docs:check
 
       - name: Run linting

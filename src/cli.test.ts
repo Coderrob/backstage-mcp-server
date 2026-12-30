@@ -85,6 +85,22 @@ describe('CLI lifecycle', () => {
     expect(stop).toHaveBeenNthCalledWith(1, CliShutdownSignal.INTERRUPT);
   });
 
+  it('should report a failure when started as the process entrypoint', async () => {
+    const argv = process.argv;
+    vi.stubEnv('BACKSTAGE_BASE_URL', undefined);
+    vi.resetModules();
+    process.argv = [process.execPath, fileURLToPath(new URL('./cli.ts', import.meta.url))];
+    try {
+      await import('./cli.js');
+      await vi.waitFor(() => {
+        expect(process.exitCode).toBe(1);
+      });
+    } finally {
+      process.argv = argv;
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('should report Error and non-Error startup failures safely', () => {
     const error = vi.fn();
     const logger: Logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error };

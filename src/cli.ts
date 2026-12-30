@@ -106,7 +106,6 @@ export async function runCli(runtime: Readonly<CliRuntime> = createCliRuntime())
   runtime.registerSignal(CliShutdownSignal.TERMINATE, stop);
 }
 
-/* v8 ignore start -- exercised by the packaged stdio and MCP Inspector process tests. */
 if (isCliEntrypoint(import.meta.url, process.argv[1])) {
   void runCli().catch(
     /** Reports a failure that escapes automatic CLI startup. */ (error: unknown) => {
@@ -114,4 +113,3 @@ if (isCliEntrypoint(import.meta.url, process.argv[1])) {
     }
   );
 }
-/* v8 ignore stop */

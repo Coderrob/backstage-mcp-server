@@ -46,7 +46,7 @@ describe('Backstage Catalog tool registry', () => {
     expect(issues).toContainEqual(expect.objectContaining({ code: 'unrecognized_keys' }));
   });
 
-  it('should exports all tools once in deterministic name order', () => {
+  it('should export all tools once in deterministic name order', () => {
     const names = backstageCatalogTools.map(({ name }) => name);
     expect(names).toHaveLength(Object.values(BackstageToolName).length);
     expect(names).toEqual(Object.values(BackstageToolName));
