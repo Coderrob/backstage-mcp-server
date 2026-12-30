@@ -59,6 +59,8 @@ The checked-in manifest and lockfile are the authoritative versions. Avoid copyi
 6. Run the repository verification gates:
 
    ```bash
+   corepack yarn format:check
+   corepack yarn docs:check
    corepack yarn lint
    corepack yarn typecheck
    corepack yarn architecture:check

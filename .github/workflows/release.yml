@@ -30,7 +30,7 @@ jobs:
       - name: Activate pinned Yarn
         run: |
           corepack enable
-          corepack install --global yarn@4.4.0
+          corepack install
 
       - name: Install dependencies
         run: yarn install --immutable
