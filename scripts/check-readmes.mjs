@@ -121,9 +121,9 @@ function readAnchors(text) {
  * @returns Whether the target exists.
  */
 async function isLinkValid(file, target) {
-  const [path, anchor] = target.split('#');
-  const destination = resolve(dirname(file), path || basename(file));
-  if (!anchor || !existsSync(destination)) return existsSync(destination);
+  const destination = new URL(target, pathToFileURL(file));
+  if (!destination.hash || !existsSync(destination)) return existsSync(destination);
+  const anchor = decodeURIComponent(destination.hash.slice(1));
   return readAnchors(await readFile(destination, 'utf8')).includes(anchor);
 }
 
