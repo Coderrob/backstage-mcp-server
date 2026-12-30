@@ -26,12 +26,15 @@ jobs:
       - name: Activate pinned Yarn
         run: |
           corepack enable
-          corepack install --global yarn@4.4.0
+          corepack install
 
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Validate curated knowledge and skills
+      - name: Check formatting
+        run: yarn format:check
+
+      - name: Validate curated knowledge, READMEs, and skills
         run: yarn docs:check
 
       - name: Run linting
@@ -106,7 +109,7 @@ jobs:
       - name: Activate pinned Yarn
         run: |
           corepack enable
-          corepack install --global yarn@4.4.0
+          corepack install
 
       - name: Install dependencies
         run: yarn install --immutable

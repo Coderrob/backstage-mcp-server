@@ -59,6 +59,8 @@ The checked-in manifest and lockfile are the authoritative versions. Avoid copyi
 6. Run the repository verification gates:
 
    ```bash
+   corepack yarn format:check
+   corepack yarn docs:check
    corepack yarn lint
    corepack yarn typecheck
    corepack yarn architecture:check
@@ -71,9 +73,19 @@ The checked-in manifest and lockfile are the authoritative versions. Avoid copyi
 
 The MCP-specific gate builds the published artifacts and exercises the packaged stdio CLI through both the official SDK client and MCP Inspector. See the [MCP end-to-end testing guide](../testing/mcp-end-to-end-testing.md) for the precise boundary.
 
+## Release steps
+
+1. Choose the version. Update `version` in `package.json`.
+2. Set `BACKSTAGE_MCP_SERVER_VERSION` and `BACKSTAGE_CATALOG_PLUGIN_VERSION` in `src/shared/constants/backstage-catalog.ts` to match, and update their test.
+3. In `CHANGELOG.md`, move the Unreleased notes under the new version.
+4. Run `corepack yarn build` and `corepack yarn manifest:generate`, because the manifest contains the version.
+5. Run every check, then `corepack yarn test:live` against a real Backstage.
+6. Merge the change through a pull request.
+7. Tag the merge commit and push the tag. This publishes to npm, so it needs a maintainer's approval.
+
 ## Release policy
 
-Release tags must start with the version in `package.json`: `v<package-version>` or `v<package-version>_<commit-sha-prefix>`. The suffix must contain at least seven lowercase hexadecimal characters matching the start of the tagged commit SHA. The underscore keeps `v1.0.0_884e28b` valid without accidentally accepting a different version such as `v1.0.01`. The release workflow repeats every lint, type, architecture, unused-code, unit, shell, build, manifest, and MCP protocol gate before publishing. npm publication includes provenance, and the GitHub release is created with generated notes only after publication succeeds.
+Release tags must start with the version in `package.json`: `v<package-version>` or `v<package-version>_<commit-sha-prefix>`. The suffix must contain at least seven lowercase hexadecimal characters matching the start of the tagged commit SHA. The underscore keeps `v1.0.0_884e28b` valid without accidentally accepting a different version such as `v1.0.01`. The release workflow repeats every format, documentation, lint, type, architecture, unused-code, unit, shell, build, manifest, and MCP protocol gate before publishing. It also stops when the manifest and `package.json` have different versions. npm publication includes provenance, and the GitHub release is created with generated notes only after publication succeeds.
 
 All GitHub Actions are pinned to full commit SHAs with version comments. Dependabot maintains those immutable pins through the `github-actions` ecosystem.
 

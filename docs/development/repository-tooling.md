@@ -17,6 +17,8 @@ corepack yarn install --immutable
 
 | Command                            | What it proves                                                                       | Changes files           |
 | ---------------------------------- | ------------------------------------------------------------------------------------ | ----------------------- |
+| `corepack yarn format:check`       | Prettier formatting across the repository                                            | No                      |
+| `corepack yarn docs:check`         | Knowledge metadata, a complete README in each folder, and working links              | No                      |
 | `corepack yarn lint`               | ESLint strict type-aware rules, imports, JSDoc, complexity, and size limits          | No                      |
 | `corepack yarn lint:fix`           | Runs Prettier and safe ESLint fixes across the repository                            | Yes                     |
 | `corepack yarn typecheck`          | Production and test TypeScript projects compile without emitting                     | No                      |
@@ -44,7 +46,7 @@ Prettier owns mechanical formatting. Prefer a focused editor format while workin
 
 ### Vitest and V8 coverage
 
-`test` discovers `src/**/*.test.ts` and `src/**/*.spec.ts`. V8 coverage is enforced per production file at 95% for statements, branches, functions, and lines. This prevents a well-tested module from hiding an untested one.
+`test` discovers `src/**/*.test.ts`. V8 coverage is enforced per production file at 95% for statements, branches, functions, and lines. This prevents a well-tested module from hiding an untested one.
 
 ### Architecture checker and Madge
 
@@ -71,6 +73,8 @@ The MCP-specific scripts launch `dist/cli.cjs` as a child process. The official 
 ### Normal TypeScript change
 
 ```bash
+corepack yarn format:check
+corepack yarn docs:check
 corepack yarn lint
 corepack yarn typecheck
 corepack yarn architecture:check

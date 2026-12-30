@@ -13,12 +13,21 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest';
+import { connectTestClient, McpErrorCode, noopLogger } from '@coderrob/mcp-kernel';
+import { describe, expect, it, vi } from 'vitest';
 
+import { createBackstageServer } from '../../server.js';
+import { AuthType } from '../../shared/constants/backstage-catalog.js';
+import { BackstageCatalogApi } from '../api/backstage-catalog-api.js';
 import { validateEntityTool } from './validate_entity.tool.js';
 
+const INPUT = {
+  entity: { apiVersion: 'v1', kind: 'Component', metadata: { name: 'api' }, spec: { owner: 'platform' } },
+  locationRef: 'url:test',
+};
+
 describe('validate_entity tool', () => {
-  it('should declares a valid typed MCP contract', () => {
+  it('should declare a valid typed MCP contract', () => {
     expect(validateEntityTool).toMatchObject({ kind: 'tool', name: 'validate_entity' });
     expect(
       validateEntityTool.inputSchema.safeParse({
@@ -33,6 +42,53 @@ describe('validate_entity tool', () => {
     ).toBe(true);
     const entity = { apiVersion: 'v1', kind: 'Component', metadata: { name: 'api' }, spec: { build: 1n } };
     expect(validateEntityTool.inputSchema.safeParse({ entity, locationRef: 'url:test' }).success).toBe(false);
-    expect(validateEntityTool.description.length).toBeGreaterThan(0);
+    expect(validateEntityTool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  });
+
+  it('should send the matching Catalog request and return its result', async () => {
+    const fetcher = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      const result = await connection.client.callTool({ name: validateEntityTool.name, arguments: INPUT });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toEqual({ status: 'success', data: { valid: true } });
+      expect(fetcher).toHaveBeenCalledOnce();
+      const request = fetcher.mock.calls[0]?.[0];
+      if (!(request instanceof Request)) throw new Error('Expected a Catalog request');
+      expect(request.method).toBe('POST');
+      expect(request.url).toBe('http://localhost:7007/api/catalog/validate-entity');
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
+      expect(await request.json()).toEqual({
+        location: 'url:test',
+        entity: { apiVersion: 'v1', kind: 'Component', metadata: { name: 'api' }, spec: { owner: 'platform' } },
+      });
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should map Catalog rejection to a typed MCP error', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      expect(await connection.client.callTool({ name: validateEntityTool.name, arguments: INPUT })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.INSUFFICIENT_PERMISSIONS } },
+      });
+    } finally {
+      await connection.close();
+    }
   });
 });

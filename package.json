@@ -88,6 +88,7 @@
     "deps:update": "sh -c 'bash scripts/deps.sh update'",
     "deps:validate": "sh -c 'bash scripts/deps-crossplatform.sh check'",
     "format": "prettier . --write --ignore-path .gitignore --ignore-path .prettierignore --embedded-language-formatting=off && eslint . --ext .ts,.js,.mjs,.cjs --fix",
+    "format:check": "prettier . --check --ignore-path .gitignore --ignore-path .prettierignore --embedded-language-formatting=off",
     "lint": "eslint . --ext .ts,.js,.mjs,.cjs --max-warnings 0",
     "lint:fix": "prettier . --write && eslint . --ext .ts,.js,.mjs,.cjs --fix",
     "knip": "knip --treat-config-hints-as-errors",
@@ -111,7 +112,7 @@
     "test:tools": "node scripts/smoke-all-tools.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "docs:check": "node scripts/check-knowledge.mjs && node --test scripts/check-knowledge.test.mjs"
+    "docs:check": "node scripts/check-knowledge.mjs && node scripts/check-readmes.mjs && node --test scripts/check-knowledge.test.mjs scripts/check-readmes.test.mjs"
   },
   "type": "module",
   "types": "dist/index.d.ts",

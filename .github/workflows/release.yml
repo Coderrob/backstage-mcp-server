@@ -30,7 +30,7 @@ jobs:
       - name: Activate pinned Yarn
         run: |
           corepack enable
-          corepack install --global yarn@4.4.0
+          corepack install
 
       - name: Install dependencies
         run: yarn install --immutable
@@ -38,6 +38,11 @@ jobs:
       - name: Verify tag starts with package version
         run: |
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+          MANIFEST_VERSION="$(node -p "require('./tools-manifest.json').server.version")"
+          if [[ "$PACKAGE_VERSION" != "$MANIFEST_VERSION" ]]; then
+            echo "::error::package.json is ${PACKAGE_VERSION} but tools-manifest.json is ${MANIFEST_VERSION}."
+            exit 1
+          fi
           VERSION_TAG="v${PACKAGE_VERSION}"
           if [[ "$GITHUB_REF_NAME" != "$VERSION_TAG" ]]; then
             SHA_PREFIX="${GITHUB_REF_NAME#${VERSION_TAG}_}"
@@ -50,7 +55,13 @@ jobs:
             fi
           fi
 
-      - name: Run linting
+      - name: Check formatting
+        run: yarn format:check
+
+      - name: Validate documentation
+        run: yarn docs:check
+
+      - name: Lint
         run: yarn lint
 
       - name: Type-check production and tests

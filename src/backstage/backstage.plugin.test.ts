@@ -27,6 +27,7 @@ import { getEntitiesInputSchema } from './backstage.plugin.js';
 const EXPECTED_TOOLS = Object.values(BackstageToolName);
 const RESOLVED_ENTITY_REF = 'Component:default/api';
 const LOCATION_ID = 'location-1';
+const ENTITY_UID = '3f1c2a4e-8b5d-4c6f-9a7e-1b2c3d4e5f60';
 const TEST_TARGET = 'test';
 
 /** Creates a complete official Catalog client test double. */
@@ -70,6 +71,48 @@ describe('Backstage MCP plugin', () => {
     const connection = await connectTestClient(app);
     try {
       expect((await connection.client.listTools()).tools.map(({ name }) => name)).toEqual(EXPECTED_TOOLS);
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should serve repeated reads from the cache until a write succeeds', async () => {
+    const fake = createCatalogApiFixture();
+    const connection = await connectTestClient(
+      createBackstageServer({ catalogClient: fake.client, logger: noopLogger })
+    );
+    const read = { name: 'get_entities', arguments: { limit: 10 } };
+    try {
+      await connection.client.callTool(read);
+      await connection.client.callTool(read);
+      expect(fake.operations.queryEntities).toHaveBeenCalledTimes(1);
+      await connection.client.callTool({ name: 'remove_entity_by_uid', arguments: { uid: ENTITY_UID } });
+      await connection.client.callTool(read);
+      expect(fake.operations.queryEntities).toHaveBeenCalledTimes(2);
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should limit each writing tool to 50 calls a minute', async () => {
+    const fake = createCatalogApiFixture();
+    const connection = await connectTestClient(
+      createBackstageServer({ catalogClient: fake.client, logger: noopLogger })
+    );
+    const write = { name: 'remove_entity_by_uid', arguments: { uid: ENTITY_UID } };
+    try {
+      const allowed = await Promise.all(Array.from({ length: 50 }, () => connection.client.callTool(write)));
+      expect(allowed.filter(({ isError }) => isError)).toEqual([]);
+      expect(await connection.client.callTool(write)).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.RATE_LIMITED } },
+      });
+      expect(fake.operations.removeEntityByUid).toHaveBeenCalledTimes(50);
+      const other = await connection.client.callTool({
+        name: 'remove_location_by_id',
+        arguments: { locationId: LOCATION_ID },
+      });
+      expect(other.isError).not.toBe(true);
     } finally {
       await connection.close();
     }

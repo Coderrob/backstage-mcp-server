@@ -13,14 +13,70 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest';
+import { connectTestClient, McpErrorCode, noopLogger } from '@coderrob/mcp-kernel';
+import { describe, expect, it, vi } from 'vitest';
 
+import { createBackstageServer } from '../../server.js';
+import { AuthType } from '../../shared/constants/backstage-catalog.js';
+import { BackstageCatalogApi } from '../api/backstage-catalog-api.js';
 import { getEntityFacetsTool } from './get_entity_facets.tool.js';
 
+const INPUT = { facets: ['kind'], filter: { 'metadata.namespace': 'default' } };
+
 describe('get_entity_facets tool', () => {
-  it('should declares a valid typed MCP contract', () => {
+  it('should declare a valid typed MCP contract', () => {
     expect(getEntityFacetsTool).toMatchObject({ kind: 'tool', name: 'get_entity_facets' });
     expect(getEntityFacetsTool.inputSchema.safeParse({ facets: ['kind'] }).success).toBe(true);
-    expect(getEntityFacetsTool.description.length).toBeGreaterThan(0);
+    expect(getEntityFacetsTool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  });
+
+  it('should send the matching Catalog request and return its result', async () => {
+    const fetcher = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ facets: { kind: [{ value: 'Component', count: 1 }] } }), { status: 200 })
+      );
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      const result = await connection.client.callTool({ name: getEntityFacetsTool.name, arguments: INPUT });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toEqual({
+        status: 'success',
+        data: { facets: { kind: [{ value: 'Component', count: 1 }] } },
+      });
+      expect(fetcher).toHaveBeenCalledOnce();
+      const request = fetcher.mock.calls[0]?.[0];
+      if (!(request instanceof Request)) throw new Error('Expected a Catalog request');
+      expect(request.method).toBe('GET');
+      const url = new URL(request.url);
+      expect(`${url.origin}${url.pathname}`).toBe('http://localhost:7007/api/catalog/entity-facets');
+      expect(Object.fromEntries(url.searchParams)).toEqual({ facet: 'kind', filter: 'metadata.namespace=default' });
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should map Catalog rejection to a typed MCP error', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      expect(await connection.client.callTool({ name: getEntityFacetsTool.name, arguments: INPUT })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.INSUFFICIENT_PERMISSIONS } },
+      });
+    } finally {
+      await connection.close();
+    }
   });
 });

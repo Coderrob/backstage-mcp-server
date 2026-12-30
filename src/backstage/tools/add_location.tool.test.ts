@@ -13,19 +13,82 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest';
+import { connectTestClient, McpErrorCode, noopLogger } from '@coderrob/mcp-kernel';
+import { describe, expect, it, vi } from 'vitest';
 
+import { createBackstageServer } from '../../server.js';
+import { AuthType } from '../../shared/constants/backstage-catalog.js';
+import { BackstageCatalogApi } from '../api/backstage-catalog-api.js';
 import { addLocationTool } from './add_location.tool.js';
 
+const TARGET = 'https://example.test/catalog-info.yaml';
+const INPUT = { target: TARGET, dryRun: true, onConflict: 'refresh' };
+
 describe('add_location tool', () => {
-  it('should declares a valid typed MCP contract', () => {
+  it('should declare a valid typed MCP contract', () => {
     expect(addLocationTool).toMatchObject({ kind: 'tool', name: 'add_location' });
-    expect(addLocationTool.inputSchema.safeParse({ target: 'https://example.test/catalog-info.yaml' }).success).toBe(
-      true
-    );
+    expect(addLocationTool.inputSchema.safeParse({ target: TARGET }).success).toBe(true);
     expect(
       addLocationTool.inputSchema.safeParse({ target: 'https://example.test/a.yaml', dry_run: true }).success
     ).toBe(false);
-    expect(addLocationTool.description.length).toBeGreaterThan(0);
+    expect(addLocationTool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+  });
+
+  it('should send the matching Catalog request and return its result', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          location: { id: 'location-1', type: 'url', target: TARGET },
+          entities: [{ apiVersion: 'v1', kind: 'Component', metadata: { name: 'api' } }],
+          exists: false,
+        }),
+        { status: 201 }
+      )
+    );
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      const result = await connection.client.callTool({ name: addLocationTool.name, arguments: INPUT });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toEqual({
+        status: 'success',
+        data: {
+          location: { id: 'location-1', type: 'url', target: TARGET },
+          entities: [{ apiVersion: 'v1', kind: 'Component', metadata: { name: 'api' } }],
+          exists: false,
+        },
+      });
+      expect(fetcher).toHaveBeenCalledOnce();
+      const request = fetcher.mock.calls[0]?.[0];
+      if (!(request instanceof Request)) throw new Error('Expected a Catalog request');
+      expect(request.method).toBe('POST');
+      expect(request.url).toBe('http://localhost:7007/api/catalog/locations?dryRun=true&onConflict=refresh');
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
+      expect(await request.json()).toEqual({ type: 'url', target: TARGET });
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('should map Catalog rejection to a typed MCP error', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(new Response('{}', { status: 409 }));
+    const catalogClient = new BackstageCatalogApi({
+      baseUrl: 'http://localhost:7007',
+      auth: { type: AuthType.BEARER, token: 'test-token' },
+      fetch: fetcher,
+    });
+    const connection = await connectTestClient(createBackstageServer({ catalogClient, logger: noopLogger }));
+    try {
+      expect(await connection.client.callTool({ name: addLocationTool.name, arguments: INPUT })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: McpErrorCode.CONFLICT } },
+      });
+    } finally {
+      await connection.close();
+    }
   });
 });
