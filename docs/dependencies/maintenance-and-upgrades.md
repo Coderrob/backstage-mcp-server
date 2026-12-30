@@ -83,6 +83,15 @@ The MCP-specific gate builds the published artifacts and exercises the packaged 
 6. Merge the change through a pull request.
 7. Tag the merge commit and push the tag. This publishes to npm, so it needs a maintainer's approval.
 
+### npm access
+
+The release workflow needs permission to publish. npm accepts one of these:
+
+- **For the first version:** a granular npm access token that may publish under the `@coderrob` scope, saved as the repository secret `NPM_TOKEN`. npm cannot set up the second option for a package that does not exist yet.
+- **After that:** a [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for the owner `Coderrob`, the repository `backstage-mcp-server`, and the workflow `release.yml`. Then delete `NPM_TOKEN`, so that no long-lived secret remains.
+
+`package.json` must keep its `repository` address, because npm checks it when it records where a version was built.
+
 ## Release policy
 
 Release tags must start with the version in `package.json`: `v<package-version>` or `v<package-version>_<commit-sha-prefix>`. The suffix must contain at least seven lowercase hexadecimal characters matching the start of the tagged commit SHA. The underscore keeps `v1.0.0_884e28b` valid without accidentally accepting a different version such as `v1.0.01`. The release workflow repeats every format, documentation, lint, type, architecture, unused-code, unit, shell, build, manifest, and MCP protocol gate before publishing. It also stops when the manifest and `package.json` have different versions. npm publication includes provenance, and the GitHub release is created with generated notes only after publication succeeds.

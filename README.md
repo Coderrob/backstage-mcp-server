@@ -21,40 +21,16 @@ You need:
 - The address of a Backstage backend
 - A token that Backstage accepts for [external access](docs/integrations/backstage-catalog.md#authentication-and-permissions)
 
-### 1. Build the server
+### 1. Connect your MCP client
 
-The package is not on npm yet, so build it from source:
-
-```bash
-git clone https://github.com/Coderrob/backstage-mcp-server.git
-cd backstage-mcp-server
-corepack enable
-corepack yarn install --immutable
-corepack yarn build
-```
-
-### 2. Check the connection
-
-This reads one entity from your Backstage and changes nothing:
-
-```bash
-export BACKSTAGE_BASE_URL=https://backstage.example.com
-export BACKSTAGE_TOKEN=your-token
-corepack yarn test:live
-```
-
-In PowerShell, set the values with `$env:BACKSTAGE_BASE_URL = '...'`.
-
-### 3. Connect your MCP client
-
-Most clients use a settings file like this one. Use the full path to the built file:
+Most clients use a settings file like this one:
 
 ```json
 {
   "mcpServers": {
     "backstage": {
-      "command": "node",
-      "args": ["/full/path/to/backstage-mcp-server/dist/cli.cjs"],
+      "command": "npx",
+      "args": ["-y", "@coderrob/backstage-mcp-server"],
       "env": {
         "BACKSTAGE_BASE_URL": "https://backstage.example.com",
         "BACKSTAGE_TOKEN": "your-token"
@@ -64,7 +40,13 @@ Most clients use a settings file like this one. Use the full path to the built f
 }
 ```
 
+If your client cannot find `npx` on Windows, use `"command": "cmd"` and put `"/c", "npx"` before the other arguments.
+
 Do not commit a real token. Use your client's secret storage, or a token file. The client starts and stops the server for you.
+
+### 2. Try it
+
+Ask your assistant: "Which components are in the Backstage catalog?" It should call `get_entities`. If it does not work, see [common problems](#fix-common-problems).
 
 ## Settings
 
@@ -176,6 +158,18 @@ Logs go to stderr, because stdout carries MCP messages.
 ## Use it as a library
 
 The package also exports `createBackstageServer`, `startServer`, the plugin, and its types, as ES modules and CommonJS. Your application then needs MCP SDK 2 and Zod 4. To build a server for something other than Backstage, use [`@coderrob/mcp-kernel`](https://github.com/Coderrob/mcp-kernel) directly.
+
+## Run it from source
+
+```bash
+git clone https://github.com/Coderrob/backstage-mcp-server.git
+cd backstage-mcp-server
+corepack enable
+corepack yarn install --immutable
+corepack yarn build
+```
+
+Then use `node` as the command and the full path to `dist/cli.cjs` as its argument. To check the connection, set `BACKSTAGE_BASE_URL` and `BACKSTAGE_TOKEN` in your shell and run `corepack yarn test:live`. It reads one entity and changes nothing.
 
 ## Work on this repository
 
