@@ -20,32 +20,30 @@ import { BackstageToolName } from '../../shared/constants/backstage-catalog.js';
 import { backstageCatalogTools } from './index.js';
 
 /**
- * Checks that every property of a tool schema explains itself to callers.
- * @param shape - Properties of the schema.
+ * Lists schemas that do not explain themselves to callers.
+ * @param schema - Object schema published by a tool.
+ * @returns Paths of the object and its properties that have no description.
  */
-function expectPropertyDescriptions(shape: Readonly<Record<string, unknown>>): void {
-  for (const property of Object.values(shape)) {
-    if (!(property instanceof z.ZodType)) throw new Error('Expected a Zod schema');
-    expect(property.description).toMatch(/\S/);
-  }
+function findUndescribed(schema: Readonly<z.ZodObject>): string[] {
+  const entries: [string, unknown][] = [['(object)', schema], ...Object.entries(schema.shape)];
+  return entries
+    .filter(([, value]) => !(value instanceof z.ZodType && /\S/.test(value.description ?? '')))
+    .map(([path]) => path);
 }
 
 describe('Backstage Catalog tool registry', () => {
-  it('should describes every registered tool schema and input property', () => {
-    for (const tool of backstageCatalogTools) {
-      if (!tool.outputSchema) throw new Error(`Missing output schema for ${tool.name}`);
-      expect(tool.inputSchema.description).toMatch(/\S/);
-      expect(tool.outputSchema.description).toMatch(/\S/);
-      expectPropertyDescriptions(tool.inputSchema.shape);
-      expectPropertyDescriptions(tool.outputSchema.shape);
+  it.each(backstageCatalogTools)(
+    'should describe every schema and property of $name',
+    ({ inputSchema, outputSchema }) => {
+      if (!outputSchema) throw new Error('Missing output schema');
+      expect(findUndescribed(inputSchema)).toEqual([]);
+      expect(findUndescribed(outputSchema)).toEqual([]);
     }
-  });
+  );
 
-  it('should reject unknown input fields for every tool', () => {
-    for (const tool of backstageCatalogTools) {
-      const issues = tool.inputSchema.safeParse({ unexpected: true }).error?.issues ?? [];
-      expect(issues, tool.name).toContainEqual(expect.objectContaining({ code: 'unrecognized_keys' }));
-    }
+  it.each(backstageCatalogTools)('should reject unknown input fields for $name', ({ inputSchema }) => {
+    const issues = inputSchema.safeParse({ unexpected: true }).error?.issues ?? [];
+    expect(issues).toContainEqual(expect.objectContaining({ code: 'unrecognized_keys' }));
   });
 
   it('should exports all tools once in deterministic name order', () => {

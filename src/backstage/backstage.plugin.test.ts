@@ -107,22 +107,22 @@ describe('Backstage MCP plugin', () => {
         },
       });
 
-      expect(fake.operations.addLocation).toHaveBeenCalledWith({ target: TEST_TARGET, dryRun: true });
+      expect(fake.operations.addLocation).toHaveBeenNthCalledWith(1, { target: TEST_TARGET, dryRun: true });
       expect(fake.operations.queryEntities).toHaveBeenNthCalledWith(1, { limit: 10 });
       expect(fake.operations.queryEntities).toHaveBeenNthCalledWith(2, {
         orderFields: { field: 'metadata.name', order: 'asc' },
       });
-      expect(fake.operations.getEntitiesByRefs).toHaveBeenCalledWith({
+      expect(fake.operations.getEntitiesByRefs).toHaveBeenNthCalledWith(1, {
         entityRefs: [RESOLVED_ENTITY_REF],
       });
-      expect(fake.operations.getEntityAncestors).toHaveBeenCalledWith({ entityRef: RESOLVED_ENTITY_REF });
-      expect(fake.operations.getEntityByRef).toHaveBeenCalledWith(RESOLVED_ENTITY_REF);
-      expect(fake.operations.getEntityFacets).toHaveBeenCalledWith({ facets: ['kind'] });
-      expect(fake.operations.getLocationByEntity).toHaveBeenCalledWith(RESOLVED_ENTITY_REF);
-      expect(fake.operations.getLocationByRef).toHaveBeenCalledWith('url:test');
-      expect(fake.operations.refreshEntity).toHaveBeenCalledWith(RESOLVED_ENTITY_REF);
+      expect(fake.operations.getEntityAncestors).toHaveBeenNthCalledWith(1, { entityRef: RESOLVED_ENTITY_REF });
+      expect(fake.operations.getEntityByRef).toHaveBeenNthCalledWith(1, RESOLVED_ENTITY_REF);
+      expect(fake.operations.getEntityFacets).toHaveBeenNthCalledWith(1, { facets: ['kind'] });
+      expect(fake.operations.getLocationByEntity).toHaveBeenNthCalledWith(1, RESOLVED_ENTITY_REF);
+      expect(fake.operations.getLocationByRef).toHaveBeenNthCalledWith(1, 'url:test');
+      expect(fake.operations.refreshEntity).toHaveBeenNthCalledWith(1, RESOLVED_ENTITY_REF);
       expect(fake.operations.removeEntityByUid).toHaveBeenCalledOnce();
-      expect(fake.operations.removeLocationById).toHaveBeenCalledWith(LOCATION_ID);
+      expect(fake.operations.removeLocationById).toHaveBeenNthCalledWith(1, LOCATION_ID);
       expect(fake.operations.validateEntity).toHaveBeenCalledOnce();
     } finally {
       await connection.close();
@@ -141,7 +141,7 @@ describe('Backstage MCP plugin', () => {
         name: 'get_entities',
         arguments: { cursor: 'next', fields: ['metadata.name'], limit: 5, offset: 2 },
       });
-      expect(fake.operations.queryEntities).toHaveBeenCalledWith({
+      expect(fake.operations.queryEntities).toHaveBeenNthCalledWith(1, {
         cursor: 'next',
         fields: ['metadata.name'],
         limit: 5,

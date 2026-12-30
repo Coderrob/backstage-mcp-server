@@ -19,6 +19,7 @@ Choose dependency ranges deliberately:
 - Use explicit compatible ranges in `package.json` and let `yarn.lock` provide reproducible exact resolutions. Pin a direct dependency only when its compatibility or release behavior requires a narrower policy.
 - Use compatible ranges for mature build and utility dependencies when routine updates are expected.
 - Treat every major update as a compatibility change and review its migration guidance.
+- TypeScript stays on 5, Rollup on 4, and `@types/node` on 24, the supported Node.js major. Upgrade each of these majors in its own pull request.
 - Do not apply security updates blindly. Assess whether the advisory affects a reachable production path, then upgrade or document a narrowly scoped exception.
 
 The checked-in manifest and lockfile are the authoritative versions. Avoid copying version numbers into general documentation.

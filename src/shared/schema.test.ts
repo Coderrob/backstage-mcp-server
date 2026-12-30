@@ -40,17 +40,16 @@ import {
 } from './schema.js';
 
 /**
- * Checks a Zod object and each named property for a meaningful description.
- * @param schema - Object schema exposed to an MCP caller.
+ * Lists the parts of a schema that do not explain themselves to callers.
+ * @param schema - Schema exposed to an MCP caller.
+ * @returns Paths of the schema and its properties that have no description.
  */
-function expectObjectDescriptions(schema: z.ZodObject): void {
-  expect(schema.description).toMatch(/\S/);
-  const shape: unknown = schema.shape;
-  if (typeof shape !== 'object' || shape === null) throw new Error('Expected a Zod object shape');
-  for (const property of Object.values(shape)) {
-    expect(property).toBeInstanceOf(z.ZodType);
-    if (property instanceof z.ZodType) expect(property.description).toMatch(/\S/);
-  }
+function findUndescribed(schema: Readonly<z.ZodType>): string[] {
+  const properties: [string, unknown][] = schema instanceof z.ZodObject ? Object.entries(schema.shape) : [];
+  const entries: [string, unknown][] = [['(schema)', schema], ...properties];
+  return entries
+    .filter(([, value]) => !(value instanceof z.ZodType && /\S/.test(value.description ?? '')))
+    .map(([path]) => path);
 }
 
 describe('shared Backstage schemas', () => {
@@ -76,16 +75,13 @@ describe('shared Backstage schemas', () => {
       systemLookupInputSchema,
       targetEntityInputSchema,
       userLookupInputSchema,
+      entityRefSchema.options[1],
+      findUsersInputSchema.shape.name,
+      queryEntitiesInputSchema.shape.order.unwrap(),
+      queryEntitiesInputSchema.shape.fullTextFilter.unwrap(),
+      queryEntitiesInputSchema.shape.orderFields.unwrap().options[0],
     ];
-    for (const schema of schemas) {
-      expect(schema.description).toMatch(/\S/);
-      if (schema instanceof z.ZodObject) expectObjectDescriptions(schema);
-    }
-    expectObjectDescriptions(entityRefSchema.options[1]);
-    expectObjectDescriptions(findUsersInputSchema.shape.name);
-    expectObjectDescriptions(queryEntitiesInputSchema.shape.order.unwrap());
-    expectObjectDescriptions(queryEntitiesInputSchema.shape.fullTextFilter.unwrap());
-    expectObjectDescriptions(queryEntitiesInputSchema.shape.orderFields.unwrap().options[0]);
+    expect(schemas.flatMap(findUndescribed)).toEqual([]);
   });
 
   it('should keep generic kind inputs open to custom Catalog kinds', () => {

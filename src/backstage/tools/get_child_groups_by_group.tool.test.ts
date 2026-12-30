@@ -28,11 +28,10 @@ describe('get_child_groups_by_group tool', () => {
       expect(fetcher).toHaveBeenCalledOnce();
       const request = fetcher.mock.calls[0]?.[0];
       expect(request).toBeInstanceOf(Request);
-      if (request instanceof Request) {
-        expect(request.url).toContain('/api/catalog/entities/by-query');
-        expect(decodeURIComponent(request.url)).toContain('relations.childOf=group:default/smoke');
-        expect(request.headers.get('authorization')).toBe('Bearer test-token');
-      }
+      if (!(request instanceof Request)) throw new Error('Expected a Catalog request');
+      expect(request.url).toContain('/api/catalog/entities/by-query');
+      expect(decodeURIComponent(request.url)).toContain('relations.childOf=group:default/smoke');
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
     } finally {
       await connection.close();
     }
