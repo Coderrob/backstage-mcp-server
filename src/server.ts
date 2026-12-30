@@ -23,6 +23,7 @@ import {
 } from '@coderrob/mcp-kernel';
 
 import { BackstageCatalogApi } from './backstage/api/backstage-catalog-api.js';
+import { requestCancellation } from './backstage/api/request-cancellation.js';
 import { backstageCatalogPlugin, type BackstageMcpContext } from './backstage/backstage.plugin.js';
 import {
   AuthType,
@@ -71,7 +72,7 @@ export function createBackstageServer(
     instructions: 'Use these tools to inspect and update the configured Backstage software catalog.',
     plugins: [backstageCatalogPlugin],
     logger,
-    middleware: [requestLogging(logger)],
+    middleware: [requestLogging(logger), requestCancellation()],
     defaultTimeoutMs: CATALOG_OPERATION_TIMEOUT_MS,
     /**
      * Creates the typed Backstage context when the application starts.
