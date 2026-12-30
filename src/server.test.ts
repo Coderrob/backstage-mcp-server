@@ -74,6 +74,23 @@ describe('Backstage server composition', () => {
     );
   });
 
+  it('should reject unusable base URLs without quoting them', async () => {
+    const withUser = new URL('https://example.test');
+    withUser.username = 'hidden';
+    const withPassword = new URL('https://example.test');
+    withPassword.password = withUser.username;
+    for (const baseUrl of ['backstage', withUser.href, withPassword.href]) {
+      const [, transport] = InMemoryTransport.createLinkedPair();
+      const app = createBackstageServer({
+        logger: noopLogger,
+        env: { BACKSTAGE_BASE_URL: baseUrl, BACKSTAGE_TOKEN: 'token' },
+      });
+      await expect(app.start(defineTransport('test', () => transport))).rejects.toThrow(
+        'BACKSTAGE_BASE_URL must be an absolute URL without a user name or password'
+      );
+    }
+  });
+
   it('should start using an injected transport factory', async () => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const app = await startServer({

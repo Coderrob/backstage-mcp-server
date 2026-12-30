@@ -18,7 +18,7 @@ Dependency updates were grouped across npm/Yarn and GitHub Actions with a unifor
 - Run the complete repository and packaged MCP verification suite before publication.
 - Require the release tag to match the package version, publish npm provenance, and create GitHub releases with the preinstalled GitHub CLI.
 - Review high-severity dependency changes in pull requests.
-- Schedule grouped dependency updates at a predictable weekly time, retain immediate security updates, and use longer cooldowns for npm majors than for patches.
+- Schedule grouped dependency updates at a predictable weekly time, retain immediate security updates, and use longer cooldowns for npm majors than for patches. (Amended 2026-12-29: every version update waits 12 days, and one grouped pull request is open at a time.)
 - Permit auto-merge only when Dependabot classifies an update as minor or patch; branch protection remains the authority that decides when the merge may complete.
 
 ## Consequences

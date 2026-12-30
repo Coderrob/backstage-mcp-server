@@ -46,6 +46,7 @@
         "required": [
           "target"
         ],
+        "additionalProperties": false,
         "description": "Register or validate a Backstage Catalog location."
       },
       "outputSchema": {
@@ -111,6 +112,7 @@
         "required": [
           "name"
         ],
+        "additionalProperties": false,
         "description": "Find entities by name or title."
       },
       "outputSchema": {
@@ -170,6 +172,7 @@
                 "minLength": 1
               }
             },
+            "additionalProperties": false,
             "description": "One or both human-name fragments to search."
           },
           "namespace": {
@@ -181,6 +184,7 @@
         "required": [
           "name"
         ],
+        "additionalProperties": false,
         "description": "Find Users by given name, family name, or both."
       },
       "outputSchema": {
@@ -235,6 +239,7 @@
         "required": [
           "consumerRef"
         ],
+        "additionalProperties": false,
         "description": "Find APIs consumed by an entity."
       },
       "outputSchema": {
@@ -289,6 +294,7 @@
         "required": [
           "providerRef"
         ],
+        "additionalProperties": false,
         "description": "Find APIs provided by an entity."
       },
       "outputSchema": {
@@ -355,6 +361,7 @@
         "required": [
           "groupRef"
         ],
+        "additionalProperties": false,
         "description": "Find direct or descendant child Groups."
       },
       "outputSchema": {
@@ -416,6 +423,7 @@
         "required": [
           "apiRef"
         ],
+        "additionalProperties": false,
         "description": "Find providers or consumers of an API."
       },
       "outputSchema": {
@@ -470,6 +478,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Find relationships of one Catalog entity."
       },
       "outputSchema": {
@@ -524,6 +533,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Find relationships of one Catalog entity."
       },
       "outputSchema": {
@@ -663,7 +673,8 @@
             },
             "required": [
               "field"
-            ]
+            ],
+            "additionalProperties": false
           },
           "orderFields": {
             "description": "One or more Catalog sort fields.",
@@ -689,6 +700,7 @@
                   "field",
                   "order"
                 ],
+                "additionalProperties": false,
                 "description": "One Catalog sort field and direction."
               },
               {
@@ -715,6 +727,7 @@
                     "field",
                     "order"
                   ],
+                  "additionalProperties": false,
                   "description": "One Catalog sort field and direction."
                 },
                 "description": "Ordered Catalog sort fields."
@@ -755,7 +768,8 @@
             },
             "required": [
               "term"
-            ]
+            ],
+            "additionalProperties": false
           },
           "totalItems": {
             "description": "Whether to calculate total item count.",
@@ -771,6 +785,7 @@
             "minLength": 1
           }
         },
+        "additionalProperties": false,
         "description": "Backstage Catalog entity query, filtering, projection, sorting, and pagination."
       },
       "outputSchema": {
@@ -841,6 +856,7 @@
           "key",
           "value"
         ],
+        "additionalProperties": false,
         "description": "Find entities by an exact qualified annotation key and value."
       },
       "outputSchema": {
@@ -907,6 +923,7 @@
         "required": [
           "domainRef"
         ],
+        "additionalProperties": false,
         "description": "Inventory entities within a Domain and its Systems."
       },
       "outputSchema": {
@@ -968,6 +985,7 @@
         "required": [
           "ownerRef"
         ],
+        "additionalProperties": false,
         "description": "Find entities owned by a User or Group."
       },
       "outputSchema": {
@@ -1107,7 +1125,8 @@
             },
             "required": [
               "field"
-            ]
+            ],
+            "additionalProperties": false
           },
           "orderFields": {
             "description": "One or more Catalog sort fields.",
@@ -1133,6 +1152,7 @@
                   "field",
                   "order"
                 ],
+                "additionalProperties": false,
                 "description": "One Catalog sort field and direction."
               },
               {
@@ -1159,6 +1179,7 @@
                     "field",
                     "order"
                   ],
+                  "additionalProperties": false,
                   "description": "One Catalog sort field and direction."
                 },
                 "description": "Ordered Catalog sort fields."
@@ -1199,7 +1220,8 @@
             },
             "required": [
               "term"
-            ]
+            ],
+            "additionalProperties": false
           },
           "totalItems": {
             "description": "Whether to calculate total item count.",
@@ -1215,6 +1237,7 @@
             "minLength": 1
           }
         },
+        "additionalProperties": false,
         "description": "Backstage Catalog entity query, filtering, projection, sorting, and pagination."
       },
       "outputSchema": {
@@ -1294,6 +1317,7 @@
                     "namespace",
                     "name"
                   ],
+                  "additionalProperties": false,
                   "description": "Structured Backstage entity reference."
                 }
               ],
@@ -1315,6 +1339,7 @@
         "required": [
           "entityRefs"
         ],
+        "additionalProperties": false,
         "description": "Retrieve multiple Catalog entities by reference."
       },
       "outputSchema": {
@@ -1381,6 +1406,7 @@
         "required": [
           "systemRef"
         ],
+        "additionalProperties": false,
         "description": "Find entities in a System, optionally including descendant Systems."
       },
       "outputSchema": {
@@ -1457,6 +1483,7 @@
                   "namespace",
                   "name"
                 ],
+                "additionalProperties": false,
                 "description": "Structured Backstage entity reference."
               }
             ],
@@ -1466,6 +1493,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Retrieve the ancestor tree of a Catalog entity."
       },
       "outputSchema": {
@@ -1542,6 +1570,7 @@
                   "namespace",
                   "name"
                 ],
+                "additionalProperties": false,
                 "description": "Structured Backstage entity reference."
               }
             ],
@@ -1551,6 +1580,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Retrieve one Catalog entity by reference."
       },
       "outputSchema": {
@@ -1674,6 +1704,7 @@
         "required": [
           "facets"
         ],
+        "additionalProperties": false,
         "description": "Count distinct values of selected Catalog entity fields."
       },
       "outputSchema": {
@@ -1735,6 +1766,7 @@
         "required": [
           "userRef"
         ],
+        "additionalProperties": false,
         "description": "Find Groups that contain a User."
       },
       "outputSchema": {
@@ -1811,6 +1843,7 @@
                   "namespace",
                   "name"
                 ],
+                "additionalProperties": false,
                 "description": "Structured Backstage entity reference."
               }
             ],
@@ -1820,6 +1853,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Retrieve the source location of a Catalog entity."
       },
       "outputSchema": {
@@ -1874,6 +1908,7 @@
         "required": [
           "locationRef"
         ],
+        "additionalProperties": false,
         "description": "Retrieve one Catalog location by reference."
       },
       "outputSchema": {
@@ -1930,6 +1965,7 @@
             "minLength": 1
           }
         },
+        "additionalProperties": false,
         "description": "Find entities marked as orphaned in the Catalog."
       },
       "outputSchema": {
@@ -1984,6 +2020,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Find relationships of one Catalog entity."
       },
       "outputSchema": {
@@ -2045,6 +2082,7 @@
         "required": [
           "apiRef"
         ],
+        "additionalProperties": false,
         "description": "Find providers or consumers of an API."
       },
       "outputSchema": {
@@ -2111,6 +2149,7 @@
         "required": [
           "domainRef"
         ],
+        "additionalProperties": false,
         "description": "Find Systems or subdomains within a Domain."
       },
       "outputSchema": {
@@ -2177,6 +2216,7 @@
         "required": [
           "domainRef"
         ],
+        "additionalProperties": false,
         "description": "Find Systems or subdomains within a Domain."
       },
       "outputSchema": {
@@ -2238,6 +2278,7 @@
         "required": [
           "groupRef"
         ],
+        "additionalProperties": false,
         "description": "Find members or children of a Group."
       },
       "outputSchema": {
@@ -2314,6 +2355,7 @@
                   "namespace",
                   "name"
                 ],
+                "additionalProperties": false,
                 "description": "Structured Backstage entity reference."
               }
             ],
@@ -2323,6 +2365,7 @@
         "required": [
           "entityRef"
         ],
+        "additionalProperties": false,
         "description": "Request a Catalog entity refresh."
       },
       "outputSchema": {
@@ -2379,6 +2422,7 @@
         "required": [
           "uid"
         ],
+        "additionalProperties": false,
         "description": "Remove one Catalog entity by UID."
       },
       "outputSchema": {
@@ -2434,6 +2478,7 @@
         "required": [
           "locationId"
         ],
+        "additionalProperties": false,
         "description": "Remove one Catalog location by identifier."
       },
       "outputSchema": {
@@ -2533,6 +2578,7 @@
           "entity",
           "locationRef"
         ],
+        "additionalProperties": false,
         "description": "Validate an entity within its source location.",
         "$defs": {
           "__schema0": {

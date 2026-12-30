@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogOptionalResult, catalogReadPolicy, readAnnotations } from './shared.js';
 
 const inputSchema = z
-  .object({ locationRef: z.string().min(1).describe('Location reference to retrieve.') })
+  .strictObject({ locationRef: z.string().min(1).describe('Location reference to retrieve.') })
   .describe('Retrieve one Catalog location by reference.');
 
 /** Retrieves a Catalog location by reference. */

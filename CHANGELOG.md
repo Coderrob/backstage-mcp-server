@@ -28,7 +28,9 @@
 
 - Upgraded to `@coderrob/mcp-kernel` 0.3, version 2 of the MCP TypeScript SDK, and Zod 4. Applications that use the exported schemas or `createBackstageServer` need the same major versions.
 - `validate_entity` publishes a complete JSON Schema for entity fields, and tool results use compact JSON text.
-- Error logs name the HTTP status of a failed Backstage request, without its response body.
+- Error logs name the HTTP status, error type, or system code of a failed Backstage request, without its response body, URL, or credentials.
+- Tools reject unknown input fields instead of ignoring them, so a misspelled option such as `dry_run` no longer turns a trial run into a real change.
+- The server refuses to start when the token cannot be sent in a header, or when `BACKSTAGE_BASE_URL` is not an absolute URL or contains a user name or password.
 - Extracted the generic MCP runtime and logging contracts into the published `@coderrob/mcp-kernel` dependency; Backstage tools now consume its public package API.
 - Empty Catalog filter records, string values, and value arrays are rejected during MCP input validation instead of becoming silent no-op filters.
 - Updated tool metadata storage to use a global Map instead of Reflect metadata for better compatibility.

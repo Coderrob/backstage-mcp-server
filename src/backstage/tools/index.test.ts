@@ -41,6 +41,13 @@ describe('Backstage Catalog tool registry', () => {
     }
   });
 
+  it('should reject unknown input fields for every tool', () => {
+    for (const tool of backstageCatalogTools) {
+      const issues = tool.inputSchema.safeParse({ unexpected: true }).error?.issues ?? [];
+      expect(issues, tool.name).toContainEqual(expect.objectContaining({ code: 'unrecognized_keys' }));
+    }
+  });
+
   it('should exports all tools once in deterministic name order', () => {
     const names = backstageCatalogTools.map(({ name }) => name);
     expect(names).toHaveLength(Object.values(BackstageToolName).length);

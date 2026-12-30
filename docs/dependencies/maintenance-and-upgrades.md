@@ -2,7 +2,7 @@
 
 ## Automated updates
 
-Dependabot combines npm/Yarn and GitHub Actions version updates into one `all-dependencies` pull request every Monday at 09:00 America/Chicago. Both ecosystems have a 12-day default cooldown. npm major updates wait 30 days, minor updates wait 12 days, and patch updates wait 7 days. GitHub does not apply cooldowns to security updates, so vulnerability remediation is not delayed.
+Dependabot combines npm/Yarn and GitHub Actions version updates into one `all-dependencies` pull request every Monday at 09:00 America/Chicago. Only one version-update pull request is open at a time. Every update waits 12 days after its release, whether it is a major, minor, or patch version. GitHub does not apply cooldowns to security updates, so vulnerability remediation is not delayed.
 
 The configuration lives in [`.github/dependabot.yml`](../../.github/dependabot.yml). Add a new `updates` entry to the same multi-ecosystem group when the repository adopts another supported package ecosystem. Dependabot minor and patch pull requests are eligible for squash auto-merge only after required branch-protection checks pass; major and unclassified grouped updates always require manual review.
 

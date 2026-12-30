@@ -34,7 +34,7 @@ const entitySchema = z
   .catchall(jsonValueSchema)
   .describe('Backstage entity descriptor to validate.');
 const inputSchema = z
-  .object({
+  .strictObject({
     entity: entitySchema.describe('Backstage entity descriptor to validate.'),
     locationRef: z.string().min(1).describe('Source location reference for validation.'),
   })

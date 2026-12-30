@@ -36,7 +36,11 @@ import {
   CatalogResultStatus,
   CatalogSortOrder,
 } from '../../shared/constants/backstage-catalog.js';
+import { AuthenticationError, ConfigurationError } from '../../shared/errors/error-handling.js';
 import { entityRefSchema, queryEntitiesInputSchema } from '../../shared/schema.js';
+
+const ERROR_CODE_PROPERTY = 'code';
+const SYSTEM_ERROR_CODE_PATTERN = /^[A-Z][A-Z\d_]{1,63}$/;
 
 /** Standard annotations for read-only Catalog operations. */
 export const readAnnotations: ToolAnnotations = {
@@ -135,13 +139,29 @@ function getUpstreamStatus(error: unknown): number | undefined {
 }
 
 /**
- * Selects the cause to log, leaving out the response body that Backstage response errors carry.
- * @param error - Error raised by the official Catalog client.
- * @param statusCode - Upstream HTTP status, when Backstage responded.
- * @returns The original error when there was no response, or an error that names only the status.
+ * Reads the system code of a failed connection, such as ECONNREFUSED.
+ * @param error - Failure whose direct cause may carry a system code.
+ * @returns The code, when it has the form of one.
  */
-function toLoggableCause(error: unknown, statusCode: number | undefined): unknown {
-  return statusCode === undefined ? error : new Error(`Backstage responded with HTTP status ${String(statusCode)}`);
+function getSystemErrorCode(error: Readonly<Error>): string | undefined {
+  if (!(error.cause instanceof Error)) return undefined;
+  const code: unknown = Reflect.get(error.cause, ERROR_CODE_PROPERTY);
+  return typeof code === 'string' && SYSTEM_ERROR_CODE_PATTERN.test(code) ? code : undefined;
+}
+
+/**
+ * Selects the cause to log. Messages from the Catalog client and Node.js can quote response bodies, credentials, and
+ * URLs, so only the status, error name, and system code of those failures are kept.
+ * @param error - Error raised by the official Catalog client.
+ * @param statusCode - Upstream HTTP status, when Backstage reported one.
+ * @returns An error whose message is safe to log.
+ */
+function toLoggableCause(error: unknown, statusCode: number | undefined): Error {
+  if (statusCode !== undefined) return new Error(`Backstage responded with HTTP status ${String(statusCode)}`);
+  if (error instanceof AuthenticationError || error instanceof ConfigurationError) return error;
+  if (!(error instanceof Error)) return new Error('Backstage request failed');
+  const code = getSystemErrorCode(error);
+  return new Error(`Backstage request failed with ${error.name}${code === undefined ? '' : ` (${code})`}`);
 }
 
 /**

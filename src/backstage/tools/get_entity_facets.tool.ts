@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogReadPolicy, catalogResult, readAnnotations } from './shared.js';
 
 const inputSchema = z
-  .object({
+  .strictObject({
     filter: catalogFilterSchema.optional().describe('Optional Catalog filter for facet counts.'),
     facets: z
       .array(z.string().min(1).describe('Entity field path to facet.'))

@@ -41,6 +41,23 @@ describe('AuthManager', () => {
     expect(() => new AuthManager({ type: AuthType.BEARER, tokenFile: '' })).toThrow(AuthenticationError);
   });
 
+  it('should trim surrounding whitespace from a configured token', async () => {
+    const manager = new AuthManager({ type: AuthType.BEARER, token: ' catalog-token\n' });
+    await expect(manager.getAuthorizationHeader()).resolves.toBe('Bearer catalog-token');
+  });
+
+  it('should reject tokens that cannot be sent, without quoting them', async () => {
+    const message = 'The Backstage bearer token contains whitespace or unsupported characters';
+    for (const token of ['first\nsecond', 'first second', 'tokén', ' ']) {
+      expect(() => new AuthManager({ type: AuthType.BEARER, token })).toThrow(new AuthenticationError(message));
+    }
+    temporaryDirectory = await mkdtemp(join(tmpdir(), 'backstage-mcp-auth-'));
+    const tokenFile = join(temporaryDirectory, 'token');
+    await writeFile(tokenFile, 'first\nsecond', 'utf8');
+    const manager = new AuthManager({ type: AuthType.BEARER, tokenFile });
+    await expect(manager.getAuthorizationHeader()).rejects.toThrow(new AuthenticationError(message));
+  });
+
   it('should read and refresh a file-backed bearer token', async () => {
     temporaryDirectory = await mkdtemp(join(tmpdir(), 'backstage-mcp-auth-'));
     const tokenFile = join(temporaryDirectory, 'token');

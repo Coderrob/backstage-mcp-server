@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogReadPolicy, catalogResult, readAnnotations, toEntityRef } from './shared.js';
 
 const inputSchema = z
-  .object({
+  .strictObject({
     entityRefs: z.array(entityRefSchema).min(1).describe('Entity references to retrieve.'),
     fields: fieldsSchema.describe('Optional entity fields to return.'),
   })

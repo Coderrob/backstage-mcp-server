@@ -85,12 +85,18 @@ export function createBackstageServer(
  * Creates the authenticated HTTP-backed Backstage catalog adapter.
  * @param env - Environment variables containing the base URL and credentials.
  * @returns A catalog API implementation for the application context.
- * @throws {ConfigurationError} When the Backstage base URL is missing.
+ * @throws {ConfigurationError} When the Backstage base URL is missing, invalid, or contains credentials.
  */
 function createCatalogClient(env: Readonly<NodeJS.ProcessEnv>): IBackstageCatalogApi {
   const baseUrl = env[BackstageEnvironmentVariable.BASE_URL];
   if (!isNonEmptyString(baseUrl)) {
     throw new ConfigurationError(`${BackstageEnvironmentVariable.BASE_URL} environment variable is required`);
+  }
+  const url = URL.parse(baseUrl);
+  if (url === null || url.username !== '' || url.password !== '') {
+    throw new ConfigurationError(
+      `${BackstageEnvironmentVariable.BASE_URL} must be an absolute URL without a user name or password`
+    );
   }
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
   return new BackstageCatalogApi({ baseUrl: normalizedBaseUrl, auth: buildAuthConfig(env) });
