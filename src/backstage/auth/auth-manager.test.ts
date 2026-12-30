@@ -47,10 +47,13 @@ describe('AuthManager', () => {
   });
 
   it('should reject tokens that cannot be sent, without quoting them', async () => {
-    const message = 'The Backstage bearer token contains whitespace or unsupported characters';
-    for (const token of ['first\nsecond', 'first second', 'tokén', ' ']) {
+    const message = 'The Backstage bearer token contains characters that an HTTP header cannot carry';
+    for (const token of ['first\nsecond', 'first\0second', '令牌']) {
       expect(() => new AuthManager({ type: AuthType.BEARER, token })).toThrow(new AuthenticationError(message));
     }
+    expect(() => new AuthManager({ type: AuthType.BEARER, token: ' ' })).toThrow('token is blank');
+    const accented = new AuthManager({ type: AuthType.BEARER, token: 'tokén' });
+    await expect(accented.getAuthorizationHeader()).resolves.toBe('Bearer tokén');
     temporaryDirectory = await mkdtemp(join(tmpdir(), 'backstage-mcp-auth-'));
     const tokenFile = join(temporaryDirectory, 'token');
     await writeFile(tokenFile, 'first\nsecond', 'utf8');

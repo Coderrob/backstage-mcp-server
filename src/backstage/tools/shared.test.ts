@@ -17,7 +17,7 @@ import { McpErrorCode, McpNotFoundError } from '@coderrob/mcp-kernel';
 import { describe, expect, it } from 'vitest';
 
 import { CatalogResultStatus, CatalogSortOrder } from '../../shared/constants/backstage-catalog.js';
-import { AuthenticationError, ConfigurationError } from '../../shared/errors/error-handling.js';
+import { AuthenticationError, ConfigurationError, LookupLimitError } from '../../shared/errors/error-handling.js';
 import { queryEntitiesInputSchema } from '../../shared/schema.js';
 import {
   catalogOptionalResult,
@@ -75,7 +75,10 @@ describe('Catalog tool support', () => {
     expect(toCatalogMcpError(responseError, 'safe').cause).toEqual(
       new Error('Backstage responded with HTTP status 502')
     );
-    const textStatus = Object.assign(new Error('Request failed', { cause: body }), { statusCode: '502' });
+    const textStatus = Object.assign(
+      new Error('Request failed', { cause: Object.assign(body, { code: 'INTERNAL' }) }),
+      { statusCode: '502' }
+    );
     expect(toCatalogMcpError(textStatus, 'safe').cause).toEqual(new Error('Backstage request failed with Error'));
   });
 
@@ -94,11 +97,13 @@ describe('Catalog tool support', () => {
     }
   });
 
-  it('should keep configuration failures written by this server', () => {
+  it('should keep failures written by this server', () => {
     const authentication = new AuthenticationError('Unable to read the Backstage bearer token file');
     const configuration = new ConfigurationError('Unsupported plugin');
     expect(toCatalogMcpError(authentication, 'safe').cause).toBe(authentication);
     expect(toCatalogMcpError(configuration, 'safe').cause).toBe(configuration);
+    const limit = new LookupLimitError('Catalog lookup request budget exceeded');
+    expect(toCatalogMcpError(limit, 'safe').cause).toBe(limit);
   });
 
   it('should map malformed and status-less failures to an upstream error', async () => {

@@ -36,7 +36,7 @@ import {
   CatalogResultStatus,
   CatalogSortOrder,
 } from '../../shared/constants/backstage-catalog.js';
-import { AuthenticationError, ConfigurationError } from '../../shared/errors/error-handling.js';
+import { ApplicationError } from '../../shared/errors/error-handling.js';
 import { entityRefSchema, queryEntitiesInputSchema } from '../../shared/schema.js';
 
 const ERROR_CODE_PROPERTY = 'code';
@@ -139,12 +139,13 @@ function getUpstreamStatus(error: unknown): number | undefined {
 }
 
 /**
- * Reads the system code of a failed connection, such as ECONNREFUSED.
+ * Reads the system code of a failed connection, such as ECONNREFUSED. Response errors are skipped, because their cause
+ * is rebuilt from the response body.
  * @param error - Failure whose direct cause may carry a system code.
  * @returns The code, when it has the form of one.
  */
 function getSystemErrorCode(error: Readonly<Error>): string | undefined {
-  if (!(error.cause instanceof Error)) return undefined;
+  if (BACKSTAGE_STATUS_CODE_PROPERTY in error || !(error.cause instanceof Error)) return undefined;
   const code: unknown = Reflect.get(error.cause, ERROR_CODE_PROPERTY);
   return typeof code === 'string' && SYSTEM_ERROR_CODE_PATTERN.test(code) ? code : undefined;
 }
@@ -158,7 +159,7 @@ function getSystemErrorCode(error: Readonly<Error>): string | undefined {
  */
 function toLoggableCause(error: unknown, statusCode: number | undefined): Error {
   if (statusCode !== undefined) return new Error(`Backstage responded with HTTP status ${String(statusCode)}`);
-  if (error instanceof AuthenticationError || error instanceof ConfigurationError) return error;
+  if (error instanceof ApplicationError) return error;
   if (!(error instanceof Error)) return new Error('Backstage request failed');
   const code = getSystemErrorCode(error);
   return new Error(`Backstage request failed with ${error.name}${code === undefined ? '' : ` (${code})`}`);

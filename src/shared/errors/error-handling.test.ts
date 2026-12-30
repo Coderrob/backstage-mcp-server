@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ApplicationErrorCode, AuthenticationError, ConfigurationError } from './error-handling.js';
+import { ApplicationErrorCode, AuthenticationError, ConfigurationError, LookupLimitError } from './error-handling.js';
 
 describe('application errors', () => {
   it('should expose stable authentication error metadata', () => {
@@ -35,6 +35,14 @@ describe('application errors', () => {
       message: 'Missing URL',
       code: ApplicationErrorCode.CONFIGURATION,
       details: { variable: 'BACKSTAGE_BASE_URL' },
+    });
+  });
+
+  it('should expose stable lookup limit error metadata', () => {
+    expect(new LookupLimitError('Too many requests')).toMatchObject({
+      name: 'LookupLimitError',
+      message: 'Too many requests',
+      code: ApplicationErrorCode.LOOKUP_LIMIT,
     });
   });
 });

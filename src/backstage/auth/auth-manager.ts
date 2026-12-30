@@ -15,13 +15,12 @@
 
 import { readFile } from 'node:fs/promises';
 
-import { BackstageAuthorizationScheme } from '../../shared/constants/backstage-catalog.js';
+import { AUTHORIZATION_HEADER_NAME, BackstageAuthorizationScheme } from '../../shared/constants/backstage-catalog.js';
 import { AuthenticationError } from '../../shared/errors/error-handling.js';
 import { isNonEmptyString } from '../../shared/validation/guards.js';
 import type { IAuthConfig, IFileBearerAuthConfig } from '../../types/index.js';
 
 const TOKEN_FILE_ENCODING = 'utf8';
-const BEARER_TOKEN_PATTERN = /^[!-~]+$/;
 
 /**
  * Reports whether authentication uses an externally managed token file.
@@ -36,12 +35,15 @@ function isFileBearerAuth(config: Readonly<IAuthConfig>): config is Readonly<IFi
  * Trims a bearer token and checks that it can be sent in a header, without quoting it in the failure.
  * @param value - Configured token text.
  * @returns The trimmed token.
- * @throws {AuthenticationError} When the token contains whitespace or characters outside printable ASCII.
+ * @throws {AuthenticationError} When the token is blank or contains characters that a header cannot carry.
  */
 function toBearerToken(value: string): string {
   const token = value.trim();
-  if (!BEARER_TOKEN_PATTERN.test(token)) {
-    throw new AuthenticationError('The Backstage bearer token contains whitespace or unsupported characters');
+  if (!isNonEmptyString(token)) throw new AuthenticationError('The Backstage bearer token is blank');
+  try {
+    new Headers().set(AUTHORIZATION_HEADER_NAME, token);
+  } catch {
+    throw new AuthenticationError('The Backstage bearer token contains characters that an HTTP header cannot carry');
   }
   return token;
 }

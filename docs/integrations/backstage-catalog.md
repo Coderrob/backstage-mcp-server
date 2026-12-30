@@ -25,7 +25,7 @@ The adapter normalizes both forms without appending `/api/catalog` twice.
 
 ## Authentication and permissions
 
-Set either `BACKSTAGE_TOKEN` to a token value or `BACKSTAGE_TOKEN_FILE` to the path of a file containing a token accepted by the target Backstage deployment. File-backed tokens are trimmed and read before every outgoing request so an external secret manager can rotate them without restarting the server. `BACKSTAGE_TOKEN_FILE` takes precedence when both variables are set. A token cannot contain spaces or line breaks, and `BACKSTAGE_BASE_URL` cannot contain a user name or password.
+Set either `BACKSTAGE_TOKEN` to a token value or `BACKSTAGE_TOKEN_FILE` to the path of a file containing a token accepted by the target Backstage deployment. File-backed tokens are trimmed and read before every outgoing request so an external secret manager can rotate them without restarting the server. `BACKSTAGE_TOKEN_FILE` takes precedence when both variables are set. A token cannot contain line breaks or other characters that an HTTP header cannot carry, and `BACKSTAGE_BASE_URL` cannot contain a user name or password.
 
 For this standalone external process, the documented token options are:
 
