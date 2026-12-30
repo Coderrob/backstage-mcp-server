@@ -21,9 +21,9 @@
         "type": "object",
         "properties": {
           "type": {
+            "description": "Location type; defaults to url when omitted.",
             "type": "string",
-            "minLength": 1,
-            "description": "Location type; defaults to url when omitted."
+            "minLength": 1
           },
           "target": {
             "type": "string",
@@ -31,16 +31,16 @@
             "description": "URL or path of the Catalog location target."
           },
           "dryRun": {
-            "type": "boolean",
-            "description": "Validate without registering the location when true."
+            "description": "Validate without registering the location when true.",
+            "type": "boolean"
           },
           "onConflict": {
+            "description": "How to handle an existing location.",
             "type": "string",
             "enum": [
               "reject",
               "refresh"
-            ],
-            "description": "How to handle an existing location."
+            ]
           }
         },
         "required": [
@@ -99,14 +99,14 @@
             "description": "Entity name or title search term."
           },
           "kind": {
+            "description": "Optional entity kind to search.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional entity kind to search."
+            "minLength": 1
           },
           "namespace": {
+            "description": "Optional entity namespace to search.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional entity namespace to search."
+            "minLength": 1
           }
         },
         "required": [
@@ -162,23 +162,23 @@
             "type": "object",
             "properties": {
               "firstName": {
+                "description": "User given-name fragment to match in displayName.",
                 "type": "string",
-                "minLength": 1,
-                "description": "User given-name fragment to match in displayName."
+                "minLength": 1
               },
               "lastName": {
+                "description": "User family-name fragment to match in displayName.",
                 "type": "string",
-                "minLength": 1,
-                "description": "User family-name fragment to match in displayName."
+                "minLength": 1
               }
             },
             "additionalProperties": false,
             "description": "One or both human-name fragments to search."
           },
           "namespace": {
+            "description": "Optional User namespace to search.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional User namespace to search."
+            "minLength": 1
           }
         },
         "required": [
@@ -353,9 +353,9 @@
             "description": "Complete Group reference."
           },
           "recursive": {
-            "type": "boolean",
             "default": false,
-            "description": "Include descendant Groups when true."
+            "description": "Include descendant Groups when true.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -580,9 +580,13 @@
         "type": "object",
         "properties": {
           "filter": {
+            "description": "Optional exact-match Catalog filter.",
             "anyOf": [
               {
                 "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {
                   "anyOf": [
                     {
@@ -591,13 +595,13 @@
                       "description": "One exact Catalog filter value."
                     },
                     {
+                      "minItems": 1,
                       "type": "array",
                       "items": {
                         "type": "string",
                         "minLength": 1,
                         "description": "Exact Catalog filter value."
                       },
-                      "minItems": 1,
                       "description": "Alternative values for one filter key."
                     }
                   ],
@@ -606,9 +610,13 @@
                 "description": "AND conditions keyed by Catalog field or relation path."
               },
               {
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
                   "additionalProperties": {
                     "anyOf": [
                       {
@@ -617,13 +625,13 @@
                         "description": "One exact Catalog filter value."
                       },
                       {
+                        "minItems": 1,
                         "type": "array",
                         "items": {
                           "type": "string",
                           "minLength": 1,
                           "description": "Exact Catalog filter value."
                         },
-                        "minItems": 1,
                         "description": "Alternative values for one filter key."
                       }
                     ],
@@ -631,23 +639,22 @@
                   },
                   "description": "AND conditions keyed by Catalog field or relation path."
                 },
-                "minItems": 1,
                 "description": "OR alternatives of Catalog filter records."
               }
-            ],
-            "description": "Optional exact-match Catalog filter."
+            ]
           },
           "fields": {
+            "description": "Optional entity fields to include in the response.",
+            "minItems": 1,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "description": "Catalog entity field path to return."
-            },
-            "minItems": 1,
-            "description": "Optional entity fields to include in the response."
+            }
           },
           "order": {
+            "description": "Legacy single-field sort order.",
             "type": "object",
             "properties": {
               "field": {
@@ -656,21 +663,21 @@
                 "description": "Catalog field path used for legacy sorting."
               },
               "order": {
+                "description": "Sort direction; ascending when omitted.",
                 "type": "string",
                 "enum": [
                   "asc",
                   "desc"
-                ],
-                "description": "Sort direction; ascending when omitted."
+                ]
               }
             },
             "required": [
               "field"
             ],
-            "additionalProperties": false,
-            "description": "Legacy single-field sort order."
+            "additionalProperties": false
           },
           "orderFields": {
+            "description": "One or more Catalog sort fields.",
             "anyOf": [
               {
                 "type": "object",
@@ -697,6 +704,7 @@
                 "description": "One Catalog sort field and direction."
               },
               {
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -722,24 +730,24 @@
                   "additionalProperties": false,
                   "description": "One Catalog sort field and direction."
                 },
-                "minItems": 1,
                 "description": "Ordered Catalog sort fields."
               }
-            ],
-            "description": "One or more Catalog sort fields."
+            ]
           },
           "limit": {
+            "description": "Maximum entities to return in one page.",
             "type": "integer",
             "exclusiveMinimum": 0,
-            "maximum": 1000,
-            "description": "Maximum entities to return in one page."
+            "maximum": 1000
           },
           "offset": {
+            "description": "Zero-based offset for offset pagination.",
             "type": "integer",
             "minimum": 0,
-            "description": "Zero-based offset for offset pagination."
+            "maximum": 9007199254740991
           },
           "fullTextFilter": {
+            "description": "Optional full-text search term and field selection.",
             "type": "object",
             "properties": {
               "term": {
@@ -748,34 +756,33 @@
                 "description": "Search term matched by Catalog full-text search."
               },
               "fields": {
+                "description": "Optional fields searched for the full-text term.",
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "string",
                   "minLength": 1,
                   "description": "Entity field path to search."
-                },
-                "minItems": 1,
-                "description": "Optional fields searched for the full-text term."
+                }
               }
             },
             "required": [
               "term"
             ],
-            "additionalProperties": false,
-            "description": "Optional full-text search term and field selection."
+            "additionalProperties": false
           },
           "totalItems": {
+            "description": "Whether to calculate total item count.",
             "type": "string",
             "enum": [
               "include",
               "exclude"
-            ],
-            "description": "Whether to calculate total item count."
+            ]
           },
           "cursor": {
+            "description": "Opaque cursor for the next Catalog query page.",
             "type": "string",
-            "minLength": 1,
-            "description": "Opaque cursor for the next Catalog query page."
+            "minLength": 1
           }
         },
         "additionalProperties": false,
@@ -835,14 +842,14 @@
             "description": "Exact annotation value to match."
           },
           "kind": {
+            "description": "Optional entity kind to search.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional entity kind to search."
+            "minLength": 1
           },
           "namespace": {
+            "description": "Optional entity namespace to search.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional entity namespace to search."
+            "minLength": 1
           }
         },
         "required": [
@@ -908,9 +915,9 @@
             "description": "Complete root Domain reference."
           },
           "recursive": {
-            "type": "boolean",
             "default": true,
-            "description": "Include descendant Domains and Systems when true."
+            "description": "Include descendant Domains and Systems when true.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1025,9 +1032,13 @@
         "type": "object",
         "properties": {
           "filter": {
+            "description": "Optional exact-match Catalog filter.",
             "anyOf": [
               {
                 "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {
                   "anyOf": [
                     {
@@ -1036,13 +1047,13 @@
                       "description": "One exact Catalog filter value."
                     },
                     {
+                      "minItems": 1,
                       "type": "array",
                       "items": {
                         "type": "string",
                         "minLength": 1,
                         "description": "Exact Catalog filter value."
                       },
-                      "minItems": 1,
                       "description": "Alternative values for one filter key."
                     }
                   ],
@@ -1051,9 +1062,13 @@
                 "description": "AND conditions keyed by Catalog field or relation path."
               },
               {
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
                   "additionalProperties": {
                     "anyOf": [
                       {
@@ -1062,13 +1077,13 @@
                         "description": "One exact Catalog filter value."
                       },
                       {
+                        "minItems": 1,
                         "type": "array",
                         "items": {
                           "type": "string",
                           "minLength": 1,
                           "description": "Exact Catalog filter value."
                         },
-                        "minItems": 1,
                         "description": "Alternative values for one filter key."
                       }
                     ],
@@ -1076,23 +1091,22 @@
                   },
                   "description": "AND conditions keyed by Catalog field or relation path."
                 },
-                "minItems": 1,
                 "description": "OR alternatives of Catalog filter records."
               }
-            ],
-            "description": "Optional exact-match Catalog filter."
+            ]
           },
           "fields": {
+            "description": "Optional entity fields to include in the response.",
+            "minItems": 1,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "description": "Catalog entity field path to return."
-            },
-            "minItems": 1,
-            "description": "Optional entity fields to include in the response."
+            }
           },
           "order": {
+            "description": "Legacy single-field sort order.",
             "type": "object",
             "properties": {
               "field": {
@@ -1101,21 +1115,21 @@
                 "description": "Catalog field path used for legacy sorting."
               },
               "order": {
+                "description": "Sort direction; ascending when omitted.",
                 "type": "string",
                 "enum": [
                   "asc",
                   "desc"
-                ],
-                "description": "Sort direction; ascending when omitted."
+                ]
               }
             },
             "required": [
               "field"
             ],
-            "additionalProperties": false,
-            "description": "Legacy single-field sort order."
+            "additionalProperties": false
           },
           "orderFields": {
+            "description": "One or more Catalog sort fields.",
             "anyOf": [
               {
                 "type": "object",
@@ -1142,6 +1156,7 @@
                 "description": "One Catalog sort field and direction."
               },
               {
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -1167,24 +1182,24 @@
                   "additionalProperties": false,
                   "description": "One Catalog sort field and direction."
                 },
-                "minItems": 1,
                 "description": "Ordered Catalog sort fields."
               }
-            ],
-            "description": "One or more Catalog sort fields."
+            ]
           },
           "limit": {
+            "description": "Maximum entities to return in one page.",
             "type": "integer",
             "exclusiveMinimum": 0,
-            "maximum": 1000,
-            "description": "Maximum entities to return in one page."
+            "maximum": 1000
           },
           "offset": {
+            "description": "Zero-based offset for offset pagination.",
             "type": "integer",
             "minimum": 0,
-            "description": "Zero-based offset for offset pagination."
+            "maximum": 9007199254740991
           },
           "fullTextFilter": {
+            "description": "Optional full-text search term and field selection.",
             "type": "object",
             "properties": {
               "term": {
@@ -1193,34 +1208,33 @@
                 "description": "Search term matched by Catalog full-text search."
               },
               "fields": {
+                "description": "Optional fields searched for the full-text term.",
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "string",
                   "minLength": 1,
                   "description": "Entity field path to search."
-                },
-                "minItems": 1,
-                "description": "Optional fields searched for the full-text term."
+                }
               }
             },
             "required": [
               "term"
             ],
-            "additionalProperties": false,
-            "description": "Optional full-text search term and field selection."
+            "additionalProperties": false
           },
           "totalItems": {
+            "description": "Whether to calculate total item count.",
             "type": "string",
             "enum": [
               "include",
               "exclude"
-            ],
-            "description": "Whether to calculate total item count."
+            ]
           },
           "cursor": {
+            "description": "Opaque cursor for the next Catalog query page.",
             "type": "string",
-            "minLength": 1,
-            "description": "Opaque cursor for the next Catalog query page."
+            "minLength": 1
           }
         },
         "additionalProperties": false,
@@ -1270,6 +1284,7 @@
         "type": "object",
         "properties": {
           "entityRefs": {
+            "minItems": 1,
             "type": "array",
             "items": {
               "anyOf": [
@@ -1308,18 +1323,17 @@
               ],
               "description": "Backstage entity reference as a string or structured object."
             },
-            "minItems": 1,
             "description": "Entity references to retrieve."
           },
           "fields": {
+            "description": "Optional entity fields to return.",
+            "minItems": 1,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "description": "Catalog entity field path to return."
-            },
-            "minItems": 1,
-            "description": "Optional entity fields to return."
+            }
           }
         },
         "required": [
@@ -1384,9 +1398,9 @@
             "description": "Complete root System reference."
           },
           "recursive": {
-            "type": "boolean",
             "default": false,
-            "description": "Include nested Systems and their entities when true."
+            "description": "Include nested Systems and their entities when true.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1613,9 +1627,13 @@
         "type": "object",
         "properties": {
           "filter": {
+            "description": "Optional Catalog filter for facet counts.",
             "anyOf": [
               {
                 "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {
                   "anyOf": [
                     {
@@ -1624,13 +1642,13 @@
                       "description": "One exact Catalog filter value."
                     },
                     {
+                      "minItems": 1,
                       "type": "array",
                       "items": {
                         "type": "string",
                         "minLength": 1,
                         "description": "Exact Catalog filter value."
                       },
-                      "minItems": 1,
                       "description": "Alternative values for one filter key."
                     }
                   ],
@@ -1639,9 +1657,13 @@
                 "description": "AND conditions keyed by Catalog field or relation path."
               },
               {
+                "minItems": 1,
                 "type": "array",
                 "items": {
                   "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
                   "additionalProperties": {
                     "anyOf": [
                       {
@@ -1650,13 +1672,13 @@
                         "description": "One exact Catalog filter value."
                       },
                       {
+                        "minItems": 1,
                         "type": "array",
                         "items": {
                           "type": "string",
                           "minLength": 1,
                           "description": "Exact Catalog filter value."
                         },
-                        "minItems": 1,
                         "description": "Alternative values for one filter key."
                       }
                     ],
@@ -1664,20 +1686,18 @@
                   },
                   "description": "AND conditions keyed by Catalog field or relation path."
                 },
-                "minItems": 1,
                 "description": "OR alternatives of Catalog filter records."
               }
-            ],
-            "description": "Optional Catalog filter for facet counts."
+            ]
           },
           "facets": {
+            "minItems": 1,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "description": "Entity field path to facet."
             },
-            "minItems": 1,
             "description": "Nonempty list of facet field paths."
           }
         },
@@ -1935,14 +1955,14 @@
         "type": "object",
         "properties": {
           "kind": {
+            "description": "Optional orphaned entity kind.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional orphaned entity kind."
+            "minLength": 1
           },
           "namespace": {
+            "description": "Optional orphaned entity namespace.",
             "type": "string",
-            "minLength": 1,
-            "description": "Optional orphaned entity namespace."
+            "minLength": 1
           }
         },
         "additionalProperties": false,
@@ -2121,9 +2141,9 @@
             "description": "Complete root Domain reference."
           },
           "recursive": {
-            "type": "boolean",
             "default": false,
-            "description": "Include descendant Domains when true."
+            "description": "Include descendant Domains when true.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2188,9 +2208,9 @@
             "description": "Complete root Domain reference."
           },
           "recursive": {
-            "type": "boolean",
             "default": false,
-            "description": "Include descendant Domains when true."
+            "description": "Include descendant Domains when true.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2395,6 +2415,7 @@
           "uid": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
             "description": "Catalog entity UID to remove."
           }
         },
@@ -2530,7 +2551,8 @@
                   "name"
                 ],
                 "additionalProperties": {
-                  "description": "JSON-compatible Backstage entity field value."
+                  "description": "JSON-compatible Backstage entity field value.",
+                  "$ref": "#/$defs/__schema0"
                 },
                 "description": "Entity metadata including name and other JSON-compatible fields."
               }
@@ -2541,7 +2563,8 @@
               "metadata"
             ],
             "additionalProperties": {
-              "description": "JSON-compatible Backstage entity field value."
+              "description": "JSON-compatible Backstage entity field value.",
+              "$ref": "#/$defs/__schema0"
             },
             "description": "Backstage entity descriptor to validate."
           },
@@ -2556,7 +2579,40 @@
           "locationRef"
         ],
         "additionalProperties": false,
-        "description": "Validate an entity within its source location."
+        "description": "Validate an entity within its source location.",
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
       },
       "outputSchema": {
         "type": "object",

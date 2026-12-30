@@ -3,6 +3,7 @@ import { type Entity, stringifyEntityRef } from '@backstage/catalog-model';
 import type { z } from 'zod';
 
 import { BackstageEntityKind, CatalogLookupField } from '../../shared/constants/backstage-catalog.js';
+import { LookupLimitError } from '../../shared/errors/error-handling.js';
 import type { findUsersInputSchema } from '../../shared/schema.js';
 import type {
   CatalogAnnotationLookup,
@@ -29,13 +30,13 @@ function budgetedQuery(query: CatalogQuery): CatalogQuery {
    * Enforces finite work, including when a backend repeats cursors.
    * @param request The official Catalog query request.
    * @returns The complete official query response.
-   * @throws {Error} When the shared request or entity budget is exceeded.
+   * @throws {LookupLimitError} When the shared request or entity budget is exceeded.
    */
   async function queryWithinBudget(request?: QueryEntitiesRequest): Promise<QueryEntitiesResponse> {
-    if (++requests > MAX_REQUESTS) throw new Error('Catalog lookup request budget exceeded');
+    if (++requests > MAX_REQUESTS) throw new LookupLimitError('Catalog lookup request budget exceeded');
     const result = await query(request);
     entities += result.items.length;
-    if (entities > MAX_ENTITIES) throw new Error('Catalog lookup entity budget exceeded');
+    if (entities > MAX_ENTITIES) throw new LookupLimitError('Catalog lookup entity budget exceeded');
     return result;
   }
   return queryWithinBudget;

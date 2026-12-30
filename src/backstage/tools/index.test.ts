@@ -14,9 +14,21 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { BackstageToolName } from '../../shared/constants/backstage-catalog.js';
 import { backstageCatalogTools } from './index.js';
+
+/**
+ * Checks that every property of a tool schema explains itself to callers.
+ * @param shape - Properties of the schema.
+ */
+function expectPropertyDescriptions(shape: Readonly<Record<string, unknown>>): void {
+  for (const property of Object.values(shape)) {
+    if (!(property instanceof z.ZodType)) throw new Error('Expected a Zod schema');
+    expect(property.description).toMatch(/\S/);
+  }
+}
 
 describe('Backstage Catalog tool registry', () => {
   it('should describes every registered tool schema and input property', () => {
@@ -24,8 +36,15 @@ describe('Backstage Catalog tool registry', () => {
       if (!tool.outputSchema) throw new Error(`Missing output schema for ${tool.name}`);
       expect(tool.inputSchema.description).toMatch(/\S/);
       expect(tool.outputSchema.description).toMatch(/\S/);
-      for (const property of Object.values(tool.inputSchema.shape)) expect(property.description).toMatch(/\S/);
-      for (const property of Object.values(tool.outputSchema.shape)) expect(property.description).toMatch(/\S/);
+      expectPropertyDescriptions(tool.inputSchema.shape);
+      expectPropertyDescriptions(tool.outputSchema.shape);
+    }
+  });
+
+  it('should reject unknown input fields for every tool', () => {
+    for (const tool of backstageCatalogTools) {
+      const issues = tool.inputSchema.safeParse({ unexpected: true }).error?.issues ?? [];
+      expect(issues, tool.name).toContainEqual(expect.objectContaining({ code: 'unrecognized_keys' }));
     }
   });
 

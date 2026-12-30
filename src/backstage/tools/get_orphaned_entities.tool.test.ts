@@ -12,7 +12,7 @@ describe('get_orphaned_entities tool', () => {
   it('should expose a valid read-only contract and send a filtered Catalog request', async () => {
     expect(getOrphanedEntitiesTool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     expect(getOrphanedEntitiesTool.inputSchema.safeParse(INPUT).success).toBe(true);
-    expect(getOrphanedEntitiesTool.inputSchema.safeParse({ unexpected: true }).success).toBe(true);
+    expect(getOrphanedEntitiesTool.inputSchema.safeParse({ unexpected: true }).success).toBe(false);
     const fetcher = vi
       .fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ items: [], totalItems: 0, pageInfo: {} })));

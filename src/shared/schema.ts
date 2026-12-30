@@ -35,7 +35,7 @@ export const entityRefSchema = z
   .union([
     z.string().min(1).describe('Entity reference in kind:namespace/name form.'),
     z
-      .object({
+      .strictObject({
         kind: z.string().min(1).describe('Backstage entity kind; custom kinds are allowed.'),
         namespace: z.string().min(1).describe('Backstage entity namespace.'),
         name: z.string().min(1).describe('Backstage entity name.'),
@@ -65,7 +65,7 @@ function hasFilterEntries(filter: Readonly<Record<string, unknown>>): boolean {
 
 /** One non-empty key-value Catalog filter set. */
 const filterRecordSchema = z
-  .record(filterValueSchema)
+  .record(z.string(), filterValueSchema)
   .refine(hasFilterEntries, 'Catalog filter records cannot be empty')
   .describe('AND conditions keyed by Catalog field or relation path.');
 
@@ -85,21 +85,21 @@ export const fieldsSchema = z
   .describe('Optional nonempty projection of entity field paths.');
 
 const orderFieldSchema = z
-  .object({
+  .strictObject({
     field: z.string().min(1).describe('Catalog field path used for sorting.'),
-    order: z.nativeEnum(CatalogSortOrder).describe('Ascending or descending sort direction.'),
+    order: z.enum(CatalogSortOrder).describe('Ascending or descending sort direction.'),
   })
   .describe('One Catalog sort field and direction.');
 
 /** Query input shared by the modern and compatibility entity-query tools. */
 export const queryEntitiesInputSchema = z
-  .object({
+  .strictObject({
     filter: catalogFilterSchema.optional().describe('Optional exact-match Catalog filter.'),
     fields: fieldsSchema.describe('Optional entity fields to include in the response.'),
     order: z
-      .object({
+      .strictObject({
         field: z.string().min(1).describe('Catalog field path used for legacy sorting.'),
-        order: z.nativeEnum(CatalogSortOrder).optional().describe('Sort direction; ascending when omitted.'),
+        order: z.enum(CatalogSortOrder).optional().describe('Sort direction; ascending when omitted.'),
       })
       .describe('Legacy single-field sort order.')
       .optional()
@@ -117,7 +117,7 @@ export const queryEntitiesInputSchema = z
       .describe('Maximum entities to return in one page.'),
     offset: z.number().int().nonnegative().optional().describe('Zero-based offset for offset pagination.'),
     fullTextFilter: z
-      .object({
+      .strictObject({
         term: z.string().trim().min(1).describe('Search term matched by Catalog full-text search.'),
         fields: z
           .array(z.string().min(1).describe('Entity field path to search.'))
@@ -128,16 +128,16 @@ export const queryEntitiesInputSchema = z
       .describe('Catalog full-text search parameters.')
       .optional()
       .describe('Optional full-text search term and field selection.'),
-    totalItems: z.nativeEnum(CatalogTotalItemsMode).optional().describe('Whether to calculate total item count.'),
+    totalItems: z.enum(CatalogTotalItemsMode).optional().describe('Whether to calculate total item count.'),
     cursor: z.string().min(1).optional().describe('Opaque cursor for the next Catalog query page.'),
   })
   .describe('Backstage Catalog entity query, filtering, projection, sorting, and pagination.');
 
 /** Name fragments are matched against displayName, without inferring name order. */
 export const findUsersInputSchema = z
-  .object({
+  .strictObject({
     name: z
-      .object({
+      .strictObject({
         firstName: z.string().trim().min(1).optional().describe('User given-name fragment to match in displayName.'),
         lastName: z.string().trim().min(1).optional().describe('User family-name fragment to match in displayName.'),
       })
@@ -161,7 +161,7 @@ const canonicalRefSchema = z
 
 /** Root System identity, with explicit descendant expansion. */
 export const systemLookupInputSchema = z
-  .object({
+  .strictObject({
     systemRef: canonicalRefSchema.regex(/^system:/i).describe('Complete root System reference.'),
     recursive: z.boolean().default(false).describe('Include nested Systems and their entities when true.'),
   })
@@ -169,7 +169,7 @@ export const systemLookupInputSchema = z
 
 /** Root Domain identity, with direct membership by default. */
 export const domainLookupInputSchema = z
-  .object({
+  .strictObject({
     domainRef: canonicalRefSchema.regex(/^domain:/i).describe('Complete root Domain reference.'),
     recursive: z.boolean().default(false).describe('Include descendant Domains when true.'),
   })
@@ -177,7 +177,7 @@ export const domainLookupInputSchema = z
 
 /** Domain inventory includes nested Systems and their contents by default. */
 export const domainInventoryInputSchema = z
-  .object({
+  .strictObject({
     domainRef: canonicalRefSchema.regex(/^domain:/i).describe('Complete root Domain reference.'),
     recursive: z.boolean().default(true).describe('Include descendant Domains and Systems when true.'),
   })
@@ -185,7 +185,7 @@ export const domainInventoryInputSchema = z
 
 /** Group membership lookup uses a complete Group reference. */
 export const groupLookupInputSchema = z
-  .object({ groupRef: canonicalRefSchema.regex(/^group:/i).describe('Complete Group reference.') })
+  .strictObject({ groupRef: canonicalRefSchema.regex(/^group:/i).describe('Complete Group reference.') })
   .describe('Find members or children of a Group.');
 
 /** Group hierarchy lookup can expand descendants explicitly. */
@@ -195,39 +195,39 @@ export const groupHierarchyInputSchema = groupLookupInputSchema
 
 /** User membership lookup uses a complete User reference. */
 export const userLookupInputSchema = z
-  .object({ userRef: canonicalRefSchema.regex(/^user:/i).describe('Complete User reference.') })
+  .strictObject({ userRef: canonicalRefSchema.regex(/^user:/i).describe('Complete User reference.') })
   .describe('Find Groups that contain a User.');
 
 /** Ownership lookup accepts a User or Group owner. */
 export const ownerLookupInputSchema = z
-  .object({
+  .strictObject({
     ownerRef: canonicalRefSchema.regex(/^(?:user|group):/i).describe('Complete User or Group owner reference.'),
   })
   .describe('Find entities owned by a User or Group.');
 
 /** A target entity for directional graph lookups. */
 export const targetEntityInputSchema = z
-  .object({ entityRef: canonicalRefSchema.describe('Complete target entity reference.') })
+  .strictObject({ entityRef: canonicalRefSchema.describe('Complete target entity reference.') })
   .describe('Find relationships of one Catalog entity.');
 
 /** API provider lookup accepts a complete entity reference. */
 export const providerLookupInputSchema = z
-  .object({ providerRef: canonicalRefSchema.describe('Complete API provider entity reference.') })
+  .strictObject({ providerRef: canonicalRefSchema.describe('Complete API provider entity reference.') })
   .describe('Find APIs provided by an entity.');
 
 /** API consumer lookup accepts a complete entity reference. */
 export const consumerLookupInputSchema = z
-  .object({ consumerRef: canonicalRefSchema.describe('Complete API consumer entity reference.') })
+  .strictObject({ consumerRef: canonicalRefSchema.describe('Complete API consumer entity reference.') })
   .describe('Find APIs consumed by an entity.');
 
 /** API reverse lookup requires the target API reference. */
 export const apiLookupInputSchema = z
-  .object({ apiRef: canonicalRefSchema.regex(/^api:/i).describe('Complete API reference.') })
+  .strictObject({ apiRef: canonicalRefSchema.regex(/^api:/i).describe('Complete API reference.') })
   .describe('Find providers or consumers of an API.');
 
 /** Name candidate search can be narrowed to one kind or namespace. */
 export const entityNameLookupInputSchema = z
-  .object({
+  .strictObject({
     name: z.string().trim().min(1).describe('Entity name or title search term.'),
     kind: z.string().trim().min(1).optional().describe('Optional entity kind to search.'),
     namespace: z.string().trim().min(1).optional().describe('Optional entity namespace to search.'),
@@ -236,7 +236,7 @@ export const entityNameLookupInputSchema = z
 
 /** Exact annotation lookup, optionally narrowed by kind and namespace. */
 export const annotationLookupInputSchema = z
-  .object({
+  .strictObject({
     key: z
       .string()
       .trim()
@@ -250,7 +250,7 @@ export const annotationLookupInputSchema = z
 
 /** Orphan inventory can be narrowed without altering its documented marker. */
 export const orphanLookupInputSchema = z
-  .object({
+  .strictObject({
     kind: z.string().trim().min(1).optional().describe('Optional orphaned entity kind.'),
     namespace: z.string().trim().min(1).optional().describe('Optional orphaned entity namespace.'),
   })

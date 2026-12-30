@@ -31,6 +31,8 @@ describe('validate_entity tool', () => {
         locationRef: 'url:test',
       }).success
     ).toBe(true);
+    const entity = { apiVersion: 'v1', kind: 'Component', metadata: { name: 'api' }, spec: { build: 1n } };
+    expect(validateEntityTool.inputSchema.safeParse({ entity, locationRef: 'url:test' }).success).toBe(false);
     expect(validateEntityTool.description.length).toBeGreaterThan(0);
   });
 });

@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogResult, catalogWritePolicy, toEntityRef, writeAnnotations } from './shared.js';
 
 const inputSchema = z
-  .object({ entityRef: entityRefSchema.describe('Entity reference to refresh.') })
+  .strictObject({ entityRef: entityRefSchema.describe('Entity reference to refresh.') })
   .describe('Request a Catalog entity refresh.');
 
 /** Requests a refresh of one Catalog entity. */

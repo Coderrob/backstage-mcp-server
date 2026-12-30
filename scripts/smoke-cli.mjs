@@ -13,10 +13,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { getDefaultEnvironment, StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { Client } from '@modelcontextprotocol/client';
+import { getDefaultEnvironment, StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 import {
   BACKSTAGE_ENVIRONMENT_VARIABLE,
@@ -69,9 +72,14 @@ await new Promise(
 const address = upstream.address();
 if (!address || typeof address === 'string') throw new Error('Could not determine smoke-test server address');
 
+// Package managers run installed commands through links, so this test does too.
+const linkDirectory = await mkdtemp(join(tmpdir(), 'backstage-smoke-'));
+const linkedPackage = join(linkDirectory, 'package');
+await symlink(process.cwd(), linkedPackage, 'junction');
+
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [PACKAGED_SERVER_ENTRY],
+  args: [join(linkedPackage, PACKAGED_SERVER_ENTRY)],
   cwd: process.cwd(),
   env: {
     ...getDefaultEnvironment(),
@@ -99,6 +107,7 @@ try {
   process.stdout.write(`CLI smoke test passed (${names.length} tools, one authenticated call)\n`);
 } finally {
   await client.close();
+  await rm(linkDirectory, { recursive: true });
   await new Promise(
     /** Stops the deterministic Catalog API stub. */ (resolve, reject) =>
       upstream.close(

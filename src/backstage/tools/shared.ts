@@ -22,7 +22,7 @@ import {
   type McpToolPolicy,
   McpUpstreamError,
 } from '@coderrob/mcp-kernel';
-import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import {
@@ -36,7 +36,11 @@ import {
   CatalogResultStatus,
   CatalogSortOrder,
 } from '../../shared/constants/backstage-catalog.js';
+import { ApplicationError } from '../../shared/errors/error-handling.js';
 import { entityRefSchema, queryEntitiesInputSchema } from '../../shared/schema.js';
+
+const ERROR_CODE_PROPERTY = 'code';
+const SYSTEM_ERROR_CODE_PATTERN = /^[A-Z][A-Z\d_]{1,63}$/;
 
 /** Standard annotations for read-only Catalog operations. */
 export const readAnnotations: ToolAnnotations = {
@@ -135,14 +139,41 @@ function getUpstreamStatus(error: unknown): number | undefined {
 }
 
 /**
+ * Reads the system code of a failed connection, such as ECONNREFUSED. Response errors are skipped, because their cause
+ * is rebuilt from the response body.
+ * @param error - Failure whose direct cause may carry a system code.
+ * @returns The code, when it has the form of one.
+ */
+function getSystemErrorCode(error: Readonly<Error>): string | undefined {
+  if (BACKSTAGE_STATUS_CODE_PROPERTY in error || !(error.cause instanceof Error)) return undefined;
+  const code: unknown = Reflect.get(error.cause, ERROR_CODE_PROPERTY);
+  return typeof code === 'string' && SYSTEM_ERROR_CODE_PATTERN.test(code) ? code : undefined;
+}
+
+/**
+ * Selects the cause to log. Messages from the Catalog client and Node.js can quote response bodies, credentials, and
+ * URLs, so only the status, error name, and system code of those failures are kept.
+ * @param error - Error raised by the official Catalog client.
+ * @param statusCode - Upstream HTTP status, when Backstage reported one.
+ * @returns An error whose message is safe to log.
+ */
+function toLoggableCause(error: unknown, statusCode: number | undefined): Error {
+  if (statusCode !== undefined) return new Error(`Backstage responded with HTTP status ${String(statusCode)}`);
+  if (error instanceof ApplicationError) return error;
+  if (!(error instanceof Error)) return new Error('Backstage request failed');
+  const code = getSystemErrorCode(error);
+  return new Error(`Backstage request failed with ${error.name}${code === undefined ? '' : ` (${code})`}`);
+}
+
+/**
  * Converts official Catalog response failures into stable MCP errors.
  * @param error - Error raised by the official Catalog client.
  * @param fallbackMessage - Safe message used for other upstream failures.
- * @returns Structured MCP error preserving the original cause.
+ * @returns Structured MCP error whose cause is safe to log.
  */
 export function toCatalogMcpError(error: unknown, fallbackMessage: string): McpHarnessError {
   const statusCode = getUpstreamStatus(error);
-  const options = { cause: error };
+  const options = { cause: toLoggableCause(error, statusCode) };
   const messages: Readonly<Partial<Record<number, readonly [McpErrorCode, string]>>> = {
     [CatalogHttpStatus.UNAUTHORIZED]: [
       McpErrorCode.AUTHENTICATION_REQUIRED,

@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogOptionalResult, catalogReadPolicy, readAnnotations, toEntityRef } from './shared.js';
 
 const inputSchema = z
-  .object({ entityRef: entityRefSchema.describe('Entity reference whose source location is requested.') })
+  .strictObject({ entityRef: entityRefSchema.describe('Entity reference whose source location is requested.') })
   .describe('Retrieve the source location of a Catalog entity.');
 
 /** Retrieves the Catalog location associated with an entity. */

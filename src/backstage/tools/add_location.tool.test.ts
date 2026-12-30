@@ -23,6 +23,9 @@ describe('add_location tool', () => {
     expect(addLocationTool.inputSchema.safeParse({ target: 'https://example.test/catalog-info.yaml' }).success).toBe(
       true
     );
+    expect(
+      addLocationTool.inputSchema.safeParse({ target: 'https://example.test/a.yaml', dry_run: true }).success
+    ).toBe(false);
     expect(addLocationTool.description.length).toBeGreaterThan(0);
   });
 });

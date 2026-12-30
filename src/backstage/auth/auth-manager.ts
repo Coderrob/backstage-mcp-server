@@ -15,7 +15,7 @@
 
 import { readFile } from 'node:fs/promises';
 
-import { BackstageAuthorizationScheme } from '../../shared/constants/backstage-catalog.js';
+import { AUTHORIZATION_HEADER_NAME, BackstageAuthorizationScheme } from '../../shared/constants/backstage-catalog.js';
 import { AuthenticationError } from '../../shared/errors/error-handling.js';
 import { isNonEmptyString } from '../../shared/validation/guards.js';
 import type { IAuthConfig, IFileBearerAuthConfig } from '../../types/index.js';
@@ -32,6 +32,23 @@ function isFileBearerAuth(config: Readonly<IAuthConfig>): config is Readonly<IFi
 }
 
 /**
+ * Trims a bearer token and checks that it can be sent in a header, without quoting it in the failure.
+ * @param value - Configured token text.
+ * @returns The trimmed token.
+ * @throws {AuthenticationError} When the token is blank or contains characters that a header cannot carry.
+ */
+function toBearerToken(value: string): string {
+  const token = value.trim();
+  if (!isNonEmptyString(token)) throw new AuthenticationError('The Backstage bearer token is blank');
+  try {
+    new Headers().set(AUTHORIZATION_HEADER_NAME, token);
+  } catch {
+    throw new AuthenticationError('The Backstage bearer token contains characters that an HTTP header cannot carry');
+  }
+  return token;
+}
+
+/**
  * Supplies the bearer credential used by this external Backstage client.
  *
  * Backstage's supported external-access mechanisms (static tokens and JWKS
@@ -44,14 +61,14 @@ export class AuthManager {
   /**
    * Initializes a bearer-token provider.
    * @param config - Validated external Backstage authentication configuration.
-   * @throws {AuthenticationError} When the configured token is empty.
+   * @throws {AuthenticationError} When the configured token is empty or cannot be sent in a header.
    */
   constructor(config: Readonly<IAuthConfig>) {
     const credential = isFileBearerAuth(config) ? config.tokenFile : config.token;
     if (!isNonEmptyString(credential)) {
       throw new AuthenticationError('A non-empty Backstage bearer token is required');
     }
-    this.config = config;
+    this.config = isFileBearerAuth(config) ? config : { ...config, token: toBearerToken(config.token) };
   }
 
   /**
@@ -59,7 +76,7 @@ export class AuthManager {
    * File-backed tokens are read for every request so an external process can
    * rotate the credential without restarting this server.
    * @returns A bearer authorization header containing the current token.
-   * @throws {AuthenticationError} When a token file cannot be read or is empty.
+   * @throws {AuthenticationError} When a token file cannot be read, is empty, or holds an unusable token.
    */
   async getAuthorizationHeader(): Promise<string> {
     const token = isFileBearerAuth(this.config) ? await this.readTokenFile(this.config.tokenFile) : this.config.token;
@@ -70,7 +87,7 @@ export class AuthManager {
    * Reads and validates the current externally managed bearer token.
    * @param tokenFile - Path to the token file.
    * @returns The trimmed, non-empty token.
-   * @throws {AuthenticationError} When the file cannot be read or contains no token.
+   * @throws {AuthenticationError} When the file cannot be read or contains no usable token.
    */
   private async readTokenFile(tokenFile: string): Promise<string> {
     let token: string;
@@ -82,6 +99,6 @@ export class AuthManager {
     if (!isNonEmptyString(token)) {
       throw new AuthenticationError('The Backstage bearer token file is empty');
     }
-    return token;
+    return toBearerToken(token);
   }
 }

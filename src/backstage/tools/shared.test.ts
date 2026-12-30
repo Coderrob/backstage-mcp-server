@@ -17,6 +17,7 @@ import { McpErrorCode, McpNotFoundError } from '@coderrob/mcp-kernel';
 import { describe, expect, it } from 'vitest';
 
 import { CatalogResultStatus, CatalogSortOrder } from '../../shared/constants/backstage-catalog.js';
+import { AuthenticationError, ConfigurationError, LookupLimitError } from '../../shared/errors/error-handling.js';
 import { queryEntitiesInputSchema } from '../../shared/schema.js';
 import {
   catalogOptionalResult,
@@ -66,6 +67,43 @@ describe('Catalog tool support', () => {
     await expect(catalogOptionalResult(Promise.resolve(undefined), 'Thing', 'one', 'failure')).rejects.toBeInstanceOf(
       McpNotFoundError
     );
+  });
+
+  it('should keep response bodies out of the cause that is logged', () => {
+    const body = new Error('Request failed with status 502 Bad Gateway, <html>internal details</html>');
+    const responseError = Object.assign(new Error('Request failed', { cause: body }), { statusCode: 502 });
+    expect(toCatalogMcpError(responseError, 'safe').cause).toEqual(
+      new Error('Backstage responded with HTTP status 502')
+    );
+    const textStatus = Object.assign(
+      new Error('Request failed', { cause: Object.assign(body, { code: 'INTERNAL' }) }),
+      { statusCode: '502' }
+    );
+    expect(toCatalogMcpError(textStatus, 'safe').cause).toEqual(new Error('Backstage request failed with Error'));
+  });
+
+  it('should log only the name and system code of other failures', () => {
+    const refused = Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
+    const quoted = Object.assign(new Error('failed'), { code: 'internal details' });
+    const cases = new Map<unknown, string>([
+      [new TypeError('fetch failed', { cause: refused }), 'Backstage request failed with TypeError (ECONNREFUSED)'],
+      [new TypeError('fetch failed', { cause: quoted }), 'Backstage request failed with TypeError'],
+      [new TypeError('"Bearer secret" is an invalid header value.'), 'Backstage request failed with TypeError'],
+      [new SyntaxError('"internal details" is not valid JSON'), 'Backstage request failed with SyntaxError'],
+      ['internal details', 'Backstage request failed'],
+    ]);
+    for (const [error, message] of cases) {
+      expect(toCatalogMcpError(error, 'safe').cause).toEqual(new Error(message));
+    }
+  });
+
+  it('should keep failures written by this server', () => {
+    const authentication = new AuthenticationError('Unable to read the Backstage bearer token file');
+    const configuration = new ConfigurationError('Unsupported plugin');
+    expect(toCatalogMcpError(authentication, 'safe').cause).toBe(authentication);
+    expect(toCatalogMcpError(configuration, 'safe').cause).toBe(configuration);
+    const limit = new LookupLimitError('Catalog lookup request budget exceeded');
+    expect(toCatalogMcpError(limit, 'safe').cause).toBe(limit);
   });
 
   it('should map malformed and status-less failures to an upstream error', async () => {

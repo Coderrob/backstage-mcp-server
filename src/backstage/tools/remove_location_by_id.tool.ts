@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogResult, catalogWritePolicy, destructiveAnnotations } from './shared.js';
 
 const inputSchema = z
-  .object({ locationId: z.string().min(1).describe('Catalog location identifier to remove.') })
+  .strictObject({ locationId: z.string().min(1).describe('Catalog location identifier to remove.') })
   .describe('Remove one Catalog location by identifier.');
 
 /** Permanently removes one Catalog location by identifier. */

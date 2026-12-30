@@ -17,10 +17,14 @@
 export enum ApplicationErrorCode {
   AUTHENTICATION = 'AUTHENTICATION_ERROR',
   CONFIGURATION = 'CONFIGURATION_ERROR',
+  LOOKUP_LIMIT = 'LOOKUP_LIMIT_ERROR',
 }
 
 /** Base class for application-boundary failures outside the MCP invocation path. */
-abstract class ApplicationError extends Error {
+export abstract class ApplicationError extends Error {
+  /** Fixed class name, which minified builds would otherwise shorten. */
+  abstract override readonly name: string;
+
   /**
    * Creates an application error with a stable code and safe details.
    * @param code - Stable machine-readable error code.
@@ -33,12 +37,13 @@ abstract class ApplicationError extends Error {
     readonly details?: Readonly<Record<string, unknown>>
   ) {
     super(message);
-    this.name = new.target.name;
   }
 }
 
 /** Authentication configuration rejected before an upstream request is made. */
 export class AuthenticationError extends ApplicationError {
+  override readonly name = 'AuthenticationError';
+
   /**
    * Creates an authentication configuration error.
    * @param message - Human-readable failure description.
@@ -51,6 +56,8 @@ export class AuthenticationError extends ApplicationError {
 
 /** Invalid or incomplete process configuration. */
 export class ConfigurationError extends ApplicationError {
+  override readonly name = 'ConfigurationError';
+
   /**
    * Creates a configuration error.
    * @param message - Human-readable failure description.
@@ -58,5 +65,18 @@ export class ConfigurationError extends ApplicationError {
    */
   constructor(message: string, details?: Readonly<Record<string, unknown>>) {
     super(ApplicationErrorCode.CONFIGURATION, message, details);
+  }
+}
+
+/** Catalog lookup stopped because it needed more requests or entities than one call may use. */
+export class LookupLimitError extends ApplicationError {
+  override readonly name = 'LookupLimitError';
+
+  /**
+   * Creates a lookup limit error.
+   * @param message - Human-readable failure description.
+   */
+  constructor(message: string) {
+    super(ApplicationErrorCode.LOOKUP_LIMIT, message);
   }
 }

@@ -23,7 +23,7 @@ import { catalogOptionalResult, catalogReadPolicy, readAnnotations, toEntityRef 
 
 /** Input accepted by the single-entity lookup tool. */
 const getEntityByRefInputSchema = z
-  .object({ entityRef: entityRefSchema.describe('Entity reference to retrieve.') })
+  .strictObject({ entityRef: entityRefSchema.describe('Entity reference to retrieve.') })
   .describe('Retrieve one Catalog entity by reference.');
 
 /** Retrieves one Catalog entity by compound reference. */

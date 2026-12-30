@@ -50,7 +50,7 @@ This is intentionally different from importing a handler and calling it directly
 
 The server composition suite verifies that the published kernel creates, starts, and stops the Backstage application through injected and default transports. Generic kernel behavior is tested and released by the `@coderrob/mcp-kernel` package.
 
-The Backstage plugin suite verifies the complete 13-tool surface and invokes every tool through an official MCP SDK client using a typed Catalog client fake. It checks argument forwarding, compound-reference normalization, cursor semantics, upstream error mapping, and optional lookup behavior.
+The Backstage plugin suite verifies the complete 32-tool surface and invokes every tool through an official MCP SDK client using a typed Catalog client fake. It checks argument forwarding, compound-reference normalization, cursor semantics, upstream error mapping, and optional lookup behavior.
 
 The Backstage adapter suite runs the official `CatalogClient` against an injected fetch boundary. It verifies backend URL normalization, the current `/entities/by-query` contract, bearer authentication, canonical entity-reference routing, and location mutation parameters without requiring a live deployment.
 
@@ -90,9 +90,9 @@ This stage supplies an implementation-independent check in addition to the SDK c
 
 ### Complete tool-surface smoke test
 
-`test:tools` runs [`scripts/smoke-all-tools.mjs`](../../scripts/smoke-all-tools.mjs). It starts a deterministic HTTP boundary, launches the packaged `dist/cli.cjs` in a separate child process, connects only through the official MCP SDK's `StdioClientTransport`, lists the tools, and invokes all 13 through `tools/call`.
+`test:tools` runs [`scripts/smoke-all-tools.mjs`](../../scripts/smoke-all-tools.mjs). It starts a deterministic HTTP boundary, launches the packaged `dist/cli.cjs` in a separate child process, connects only through the official MCP SDK's `StdioClientTransport`, lists the tools, and invokes all 32 through `tools/call`.
 
-The smoke client does not import `BackstageCatalogApi`, tool handlers, or a direct HTTP client. The HTTP stub records the 13 requests received from the child server and asserts their method, Catalog route, and server-injected bearer credential. This creates observable evidence for both halves of the end-to-end path: MCP JSON-RPC crossed stdio, and the MCP server—not the test client—crossed the Catalog HTTP boundary.
+The smoke client does not import `BackstageCatalogApi`, tool handlers, or a direct HTTP client. The HTTP stub records the 32 requests received from the child server and asserts their method, Catalog route, and server-injected bearer credential. This creates observable evidence for both halves of the end-to-end path: MCP JSON-RPC crossed stdio, and the MCP server—not the test client—crossed the Catalog HTTP boundary.
 
 ## Expected successful output
 
@@ -100,14 +100,14 @@ The final stages should report equivalent results to:
 
 ```text
 Test Files  3 passed (3)
-CLI smoke test passed (13 tools, one authenticated call)
-All-tools MCP smoke test passed (13 MCP calls, 13 authenticated Catalog requests)
-MCP Inspector test passed (13 portable tools, one tool call)
+CLI smoke test passed (32 tools, one authenticated call)
+All-tools MCP smoke test passed (32 MCP calls, 32 authenticated Catalog requests)
+MCP Inspector test passed (32 portable tools, one tool call)
 ```
 
 ## Scope and limitations
 
-The automated gate proves that the packaged stdio server discovers and invokes all 13 tools end to end against a deterministic Backstage-compatible HTTP endpoint. It does not claim all of the following:
+The automated gate proves that the packaged stdio server discovers and invokes all 32 tools end to end against a deterministic Backstage-compatible HTTP endpoint. It does not claim all of the following:
 
 - connectivity, permissions, TLS, or entity behavior for a particular Backstage deployment;
 - interoperability with every MCP client implementation; or
@@ -125,7 +125,7 @@ $env:BACKSTAGE_TOKEN = '<token>'
 corepack yarn test:live
 ```
 
-The test builds the distribution, launches `dist/cli.cjs` over stdio with the official SDK client, asserts all 13 tool definitions, and calls `get_entities` with `limit: 1` against the configured deployment. It never prints the credential. Do not commit credentials or place them in command arguments. Invoke mutations only where catalog changes are explicitly authorized.
+The test builds the distribution, launches `dist/cli.cjs` over stdio with the official SDK client, asserts all 32 tool definitions, and calls `get_entities` with `limit: 1` against the configured deployment. It never prints the credential. Do not commit credentials or place them in command arguments. Invoke mutations only where catalog changes are explicitly authorized.
 
 ## Complete repository verification
 

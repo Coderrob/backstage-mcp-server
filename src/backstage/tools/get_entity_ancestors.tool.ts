@@ -22,7 +22,7 @@ import type { BackstageMcpContext } from '../../types/index.js';
 import { catalogReadPolicy, catalogResult, readAnnotations, toEntityRef } from './shared.js';
 
 const inputSchema = z
-  .object({ entityRef: entityRefSchema.describe('Entity reference whose ancestors are requested.') })
+  .strictObject({ entityRef: entityRefSchema.describe('Entity reference whose ancestors are requested.') })
   .describe('Retrieve the ancestor tree of a Catalog entity.');
 
 /** Retrieves the ancestry tree for one Catalog entity. */

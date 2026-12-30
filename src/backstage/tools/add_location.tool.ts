@@ -23,11 +23,11 @@ import { catalogResult, catalogWritePolicy, writeAnnotations } from './shared.js
 
 /** Input accepted when registering or dry-running a Catalog location. */
 const addLocationInputSchema = z
-  .object({
+  .strictObject({
     type: z.string().min(1).optional().describe('Location type; defaults to url when omitted.'),
     target: z.string().min(1).describe('URL or path of the Catalog location target.'),
     dryRun: z.boolean().optional().describe('Validate without registering the location when true.'),
-    onConflict: z.nativeEnum(CatalogLocationConflictMode).optional().describe('How to handle an existing location.'),
+    onConflict: z.enum(CatalogLocationConflictMode).optional().describe('How to handle an existing location.'),
   })
   .describe('Register or validate a Backstage Catalog location.');
 

@@ -41,6 +41,26 @@ describe('AuthManager', () => {
     expect(() => new AuthManager({ type: AuthType.BEARER, tokenFile: '' })).toThrow(AuthenticationError);
   });
 
+  it('should trim surrounding whitespace from a configured token', async () => {
+    const manager = new AuthManager({ type: AuthType.BEARER, token: ' catalog-token\n' });
+    await expect(manager.getAuthorizationHeader()).resolves.toBe('Bearer catalog-token');
+  });
+
+  it('should reject tokens that cannot be sent, without quoting them', async () => {
+    const message = 'The Backstage bearer token contains characters that an HTTP header cannot carry';
+    for (const token of ['first\nsecond', 'first\0second', '令牌']) {
+      expect(() => new AuthManager({ type: AuthType.BEARER, token })).toThrow(new AuthenticationError(message));
+    }
+    expect(() => new AuthManager({ type: AuthType.BEARER, token: ' ' })).toThrow('token is blank');
+    const accented = new AuthManager({ type: AuthType.BEARER, token: 'tokén' });
+    await expect(accented.getAuthorizationHeader()).resolves.toBe('Bearer tokén');
+    temporaryDirectory = await mkdtemp(join(tmpdir(), 'backstage-mcp-auth-'));
+    const tokenFile = join(temporaryDirectory, 'token');
+    await writeFile(tokenFile, 'first\nsecond', 'utf8');
+    const manager = new AuthManager({ type: AuthType.BEARER, tokenFile });
+    await expect(manager.getAuthorizationHeader()).rejects.toThrow(new AuthenticationError(message));
+  });
+
   it('should read and refresh a file-backed bearer token', async () => {
     temporaryDirectory = await mkdtemp(join(tmpdir(), 'backstage-mcp-auth-'));
     const tokenFile = join(temporaryDirectory, 'token');
