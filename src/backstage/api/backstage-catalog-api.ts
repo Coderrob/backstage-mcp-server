@@ -40,6 +40,7 @@ import {
 import { ConfigurationError } from '../../shared/errors/error-handling.js';
 import type { IBackstageCatalogApi, IBackstageCatalogApiOptions, ICatalogDiscoveryApi } from '../../types/index.js';
 import { AuthManager } from '../auth/auth-manager.js';
+import { getRequestSignal } from './request-cancellation.js';
 
 /**
  * Creates a fetch implementation that supplies a Backstage external-access token.
@@ -59,7 +60,12 @@ function createAuthenticatedFetch(
    */
   async function authenticatedFetch(input: RequestInfo | URL, init?: Readonly<RequestInit>): Promise<Response> {
     const catalogRequest = new Request(input, init);
-    const signal = AbortSignal.any([catalogRequest.signal, AbortSignal.timeout(CATALOG_OPERATION_TIMEOUT_MS)]);
+    const callSignal = getRequestSignal();
+    const signal = AbortSignal.any([
+      catalogRequest.signal,
+      AbortSignal.timeout(CATALOG_OPERATION_TIMEOUT_MS),
+      ...(callSignal === undefined ? [] : [callSignal]),
+    ]);
     if (catalogRequest.headers.has(AUTHORIZATION_HEADER_NAME)) {
       return fetchImplementation(catalogRequest, { signal });
     }

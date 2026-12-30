@@ -8,9 +8,10 @@
 
 ### Fixed
 
+- **Cancelled calls**: cancelling a call, a timeout, or a shutdown now also ends the Backstage requests that the call has open. Lookups that read many pages stop at once.
 - **Starting through a link**: the command now starts when it is run through a linked path, such as a globally installed package on Linux or macOS. It previously exited without an error and served nothing.
 - **Out-of-date reads**: a lookup that overlaps a Catalog change is no longer cached.
-- **Client disconnects**: the server stops itself when its client disconnects, and running calls end without a reply. A request already sent to Backstage is not cancelled, so a change may still go through and the process can take up to 30 seconds to exit. A script that pipes in requests must keep standard input open until it has read the replies.
+- **Client disconnects**: the server stops itself when its client disconnects, and running calls end without a reply. Open Backstage requests are cancelled, but a change that Backstage has already received may still go through. A script that pipes in requests must keep standard input open until it has read the replies.
 - **Catalog API correctness**: retained the official `@backstage/catalog-client` as the single owner of canonical query serialization, entity-reference chunking, missing-reference normalization, ancestry/facet/location paths, validation bodies, and location dry-run behavior; expanded adapter contract tests to pin those behaviors.
 - **Authentication and Security**: Implemented comprehensive authentication system with AuthManager supporting multiple auth methods (Bearer, OAuth, API keys, Service accounts), automatic token refresh, rate limiting, security auditing, and input sanitization. Added security interceptors to API client and audit logging for all operations.
 - **Response Format Optimization**: Added FormattedTextResponse and MultiContentResponse utilities with specific formatters for entities, entity lists, and locations. Updated key tools to use formatted responses for better LLM interaction while maintaining JSON fallback.
