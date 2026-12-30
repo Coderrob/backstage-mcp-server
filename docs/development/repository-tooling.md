@@ -73,6 +73,8 @@ The MCP-specific scripts launch `dist/cli.cjs` as a child process. The official 
 ### Normal TypeScript change
 
 ```bash
+corepack yarn format:check
+corepack yarn docs:check
 corepack yarn lint
 corepack yarn typecheck
 corepack yarn architecture:check

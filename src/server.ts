@@ -38,6 +38,8 @@ import type { BackstageServerOptions, IAuthConfig, IBackstageCatalogApi } from '
 
 export type { BackstageServerOptions } from './types/backstage.js';
 
+const HTTP_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:']);
+
 /**
  * Resolves the bearer credential used for Backstage external access.
  * @param env - Environment variables containing Backstage credentials.
@@ -94,9 +96,9 @@ function createCatalogClient(env: Readonly<NodeJS.ProcessEnv>): IBackstageCatalo
     throw new ConfigurationError(`${BackstageEnvironmentVariable.BASE_URL} environment variable is required`);
   }
   const url = URL.parse(baseUrl);
-  if (url === null || url.username !== '' || url.password !== '') {
+  if (!url || !HTTP_PROTOCOLS.has(url.protocol) || url.username !== '' || url.password !== '') {
     throw new ConfigurationError(
-      `${BackstageEnvironmentVariable.BASE_URL} must be an absolute URL without a user name or password`
+      `${BackstageEnvironmentVariable.BASE_URL} must be an absolute http or https URL without a user name or password`
     );
   }
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');

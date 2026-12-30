@@ -72,8 +72,8 @@ Create `<tool_name>.tool.test.ts` beside the module. Cover:
 
 - stable name, title, description, annotations, and policy;
 - accepted and rejected schema inputs;
-- meaningful argument forwarding to the typed Catalog fake;
-- structured success output; and
+- the exact request sent to Backstage, including fixed filters and each optional input;
+- structured success output from a response that is not empty; and
 - relevant not-found or upstream failure behavior.
 
 Every behavioral TypeScript file must have a side-by-side test, and every production file must independently remain above 95% statements, branches, functions, and lines. Type-only modules under `src/types` are exempt because they emit no behavior.
@@ -82,10 +82,11 @@ Every behavioral TypeScript file must have a side-by-side test, and every produc
 
 A tool change affects more than its module:
 
-1. Update plugin contract expectations and the deterministic smoke-test fixture.
+1. Update plugin contract expectations, the expected hints and policy in `src/backstage/tools/index.test.ts`, and the deterministic smoke-test fixture.
 2. Update the [Backstage tool mapping](../integrations/backstage-catalog.md#mcp-to-catalog-mapping).
 3. Build and regenerate `tools-manifest.json` from the same definitions used at runtime.
-4. Review client-facing configuration or examples when inputs or safety annotations change.
+4. Update the tool tables in the [tools README](../../src/backstage/tools/README.md) and the [root README](../../README.md#tools).
+5. Review client-facing configuration or examples when inputs or safety annotations change.
 
 ```bash
 corepack yarn build
@@ -98,6 +99,8 @@ Commit the generated manifest only when the definition change is intentional.
 ## 7. Run the change-specific gate
 
 ```bash
+corepack yarn format:check
+corepack yarn docs:check
 corepack yarn lint
 corepack yarn typecheck
 corepack yarn architecture:check

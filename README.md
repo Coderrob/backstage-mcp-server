@@ -159,17 +159,17 @@ flowchart LR
 
 ## Fix common problems
 
-| What you see                                                 | What to do                                                                                                  |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| The command seems to hang                                    | This is normal. It is waiting for an MCP client                                                             |
-| `BACKSTAGE_BASE_URL must be an absolute URL`                 | Include `https://`, and remove any user name or password                                                    |
-| `token contains characters that an HTTP header cannot carry` | Look for a line break in the middle of the token                                                            |
-| `AUTHENTICATION_REQUIRED`                                    | Backstage rejected the token. Check `backend.auth.externalAccess`                                           |
-| `INSUFFICIENT_PERMISSIONS`                                   | The token is valid but may not do this. Check its Backstage permissions                                     |
-| `UPSTREAM_ERROR`                                             | Read the `causes` field in the server log. `SyntaxError` often means a login page came back instead of data |
-| `Catalog lookup ... budget exceeded` in the log              | The lookup is too large. Use `get_entities` with `limit` and `cursor`                                       |
-| Old data                                                     | Wait 2 minutes for the cache, or use `refresh_entity`                                                       |
-| No replies when you pipe in requests                         | Keep the input open until you have read the replies                                                         |
+| What you see                                                 | What to do                                                                                                     |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| The command seems to hang                                    | This is normal. It is waiting for an MCP client                                                                |
+| `BACKSTAGE_BASE_URL must be an absolute http or https URL`   | Start it with `https://` or `http://`, and remove any user name or password                                    |
+| `token contains characters that an HTTP header cannot carry` | Look for a line break in the middle of the token                                                               |
+| `AUTHENTICATION_REQUIRED`                                    | Backstage rejected the token. Check `backend.auth.externalAccess`                                              |
+| `INSUFFICIENT_PERMISSIONS`                                   | The token is valid but may not do this. Check its Backstage permissions                                        |
+| `UPSTREAM_ERROR`                                             | Read the `causes` field in the server log. `SyntaxError` often means a login page came back instead of data    |
+| `Catalog lookup ... budget exceeded` in the log              | The lookup is too large. Use `get_entities` with `limit` and `cursor`                                          |
+| Old data                                                     | Wait 2 minutes for the cache. If Backstage itself is behind, use `refresh_entity`, then give it time to update |
+| No replies when you pipe in requests                         | Keep the input open until you have read the replies                                                            |
 
 Logs go to stderr, because stdout carries MCP messages.
 

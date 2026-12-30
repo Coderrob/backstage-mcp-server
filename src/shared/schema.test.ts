@@ -90,7 +90,7 @@ describe('shared Backstage schemas', () => {
     expect(queryEntitiesInputSchema.safeParse({ filter: { kind: 'CustomKind' } }).success).toBe(true);
   });
 
-  it('should requires a nonempty Catalog filter record', () => {
+  it('should require a nonempty Catalog filter record', () => {
     expect(catalogFilterSchema.safeParse({}).success).toBe(false);
     expect(catalogFilterSchema.safeParse({ kind: 'Component' }).success).toBe(true);
   });

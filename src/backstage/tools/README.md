@@ -32,17 +32,31 @@ Each makes one call to the official client.
 
 ## Lookup tools
 
-All of these read through `queryEntities` with helpers from `catalog-lookups.ts`.
+All of these read through `queryEntities` with a helper from `catalog-lookups.ts`.
 
-| Helper                      | Tools                                                                                                                                                                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `queryRelatedEntities`      | `get_apis_by_consumer`, `get_apis_by_provider`, `get_consumers_by_api`, `get_providers_by_api`, `get_dependencies_by_entity`, `get_dependents_by_entity`, `get_entities_by_owner`, `get_owners_by_entity`, `get_groups_by_user`, `get_users_by_group` |
-| `collectDescendants`        | `get_child_groups_by_group`, `get_entities_by_domain`, `get_entities_by_system`, `get_subdomains_by_domain`, `get_systems_by_domain`                                                                                                                  |
-| `queryEntitiesByAnnotation` | `get_entities_by_annotation`, `get_orphaned_entities`                                                                                                                                                                                                 |
-| `searchEntitiesByName`      | `find_entities_by_name`                                                                                                                                                                                                                               |
-| `findUsers`                 | `find_users_by_name`                                                                                                                                                                                                                                  |
+| Tool                         | Helper                      | Relation or filter                        |
+| ---------------------------- | --------------------------- | ----------------------------------------- |
+| `find_entities_by_name`      | `searchEntitiesByName`      | Text search of name and title             |
+| `find_users_by_name`         | `findUsers`                 | Reads Users, then matches display names   |
+| `get_apis_by_consumer`       | `queryRelatedEntities`      | `apiConsumedBy`, APIs only                |
+| `get_apis_by_provider`       | `queryRelatedEntities`      | `apiProvidedBy`, APIs only                |
+| `get_child_groups_by_group`  | `collectDescendants`        | `childOf`, Groups only                    |
+| `get_consumers_by_api`       | `queryRelatedEntities`      | `consumesApi`                             |
+| `get_dependencies_by_entity` | `queryRelatedEntities`      | `dependencyOf`                            |
+| `get_dependents_by_entity`   | `queryRelatedEntities`      | `dependsOn`                               |
+| `get_entities_by_annotation` | `queryEntitiesByAnnotation` | Any annotation with an exact value        |
+| `get_entities_by_domain`     | `collectDescendants`        | `partOf`. Follows nested items by default |
+| `get_entities_by_owner`      | `queryRelatedEntities`      | `ownedBy`                                 |
+| `get_entities_by_system`     | `collectDescendants`        | `partOf`                                  |
+| `get_groups_by_user`         | `queryRelatedEntities`      | `hasMember`, Groups only                  |
+| `get_orphaned_entities`      | `queryEntitiesByAnnotation` | `backstage.io/orphan=true`                |
+| `get_owners_by_entity`       | `queryRelatedEntities`      | `ownerOf`, Users and Groups only          |
+| `get_providers_by_api`       | `queryRelatedEntities`      | `providesApi`                             |
+| `get_subdomains_by_domain`   | `collectDescendants`        | `partOf`, Domains only                    |
+| `get_systems_by_domain`      | `collectDescendants`        | `partOf`, Systems only                    |
+| `get_users_by_group`         | `queryRelatedEntities`      | `memberOf`, Users only                    |
 
-Relation direction is easy to get wrong. The [lookup recipes](../../../docs/knowledge/lookup-recipes.md) list the exact relation for each tool.
+Relation direction is easy to get wrong. The [lookup recipes](../../../docs/knowledge/lookup-recipes.md) explain why each relation is used.
 
 ## Policies
 
@@ -52,7 +66,7 @@ Relation direction is easy to get wrong. The [lookup recipes](../../../docs/know
 | `catalogWritePolicy`     | Writes and removals | 30-second timeout, 50 calls a minute for each tool, clears cached Catalog reads |
 | `catalogOperationPolicy` | `validate_entity`   | 30-second timeout, never cached                                                 |
 
-A lookup fails, rather than returning part of the answer, after 100 requests or 10,000 entities.
+A lookup fails, rather than returning part of the answer, after 100 requests or 10,000 entities. Those limits, and the page size of 500, are constants at the top of `catalog-lookups.ts`.
 
 ## Error mapping
 
@@ -60,13 +74,13 @@ A lookup fails, rather than returning part of the answer, after 100 requests or 
 
 ## Add or rename a tool
 
-Update these together. The checks fail if one is missed.
+Update these together. The checks catch a missed step 1 to 4, but not the pages in step 5.
 
 1. `BackstageToolName` in [`shared/constants`](../../shared/constants/README.md)
-2. The tool file, its test, and `index.ts`
+2. The tool file, its test, `index.ts`, and the expected behavior in `index.test.ts`
 3. The expected names in `src/backstage/backstage.plugin.test.ts` and `scripts/mcp-smoke-constants.mjs`, and the calls in `scripts/smoke-all-tools.mjs`
 4. `tools-manifest.json`, with `corepack yarn build && corepack yarn manifest:generate`
-5. This page, the root README, and the [integration guide](../../../docs/integrations/backstage-catalog.md) or [lookup recipes](../../../docs/knowledge/lookup-recipes.md)
+5. This page (checked), the root README, and the [integration guide](../../../docs/integrations/backstage-catalog.md) or [lookup recipes](../../../docs/knowledge/lookup-recipes.md)
 
 Follow [Adding a Backstage MCP tool](../../../docs/development/adding-tools.md) for the full steps.
 

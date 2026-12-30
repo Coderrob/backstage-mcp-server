@@ -112,7 +112,7 @@
     "test:tools": "node scripts/smoke-all-tools.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "docs:check": "node scripts/check-knowledge.mjs && node scripts/check-readmes.mjs && node --test scripts/check-knowledge.test.mjs"
+    "docs:check": "node scripts/check-knowledge.mjs && node scripts/check-readmes.mjs && node --test scripts/check-knowledge.test.mjs scripts/check-readmes.test.mjs"
   },
   "type": "module",
   "types": "dist/index.d.ts",

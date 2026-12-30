@@ -79,14 +79,14 @@ describe('Backstage server composition', () => {
     withUser.username = 'hidden';
     const withPassword = new URL('https://example.test');
     withPassword.password = withUser.username;
-    for (const baseUrl of ['backstage', withUser.href, withPassword.href]) {
+    for (const baseUrl of ['backstage', 'localhost:7007', 'ftp://example.test', withUser.href, withPassword.href]) {
       const [, transport] = InMemoryTransport.createLinkedPair();
       const app = createBackstageServer({
         logger: noopLogger,
         env: { BACKSTAGE_BASE_URL: baseUrl, BACKSTAGE_TOKEN: 'token' },
       });
       await expect(app.start(defineTransport('test', () => transport))).rejects.toThrow(
-        'BACKSTAGE_BASE_URL must be an absolute URL without a user name or password'
+        'BACKSTAGE_BASE_URL must be an absolute http or https URL without a user name or password'
       );
     }
   });

@@ -4,12 +4,14 @@ Commands behind the `package.json` scripts. Run them with `corepack yarn <script
 
 ## Checks
 
-| File                      | Command              | Fails when                                                                    |
-| ------------------------- | -------------------- | ----------------------------------------------------------------------------- |
-| `check-source-layout.mjs` | `architecture:check` | A module or shell script has no test, or a local copy of the kernel is used   |
-| `check-knowledge.mjs`     | `docs:check`         | A knowledge article has bad metadata, sources, or links                       |
-| `check-readmes.mjs`       | `docs:check`         | A folder has no README, a source file is not listed in one, or a link is dead |
-| `check-manifest.mjs`      | `manifest:check`     | `tools-manifest.json` does not match the tools                                |
+| File                      | Command              | Fails when                                                                                                            |
+| ------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `check-source-layout.mjs` | `architecture:check` | A module or shell script has no test, or a local copy of the kernel is used                                           |
+| `check-knowledge.mjs`     | `docs:check`         | A knowledge article has bad metadata, sources, or links                                                               |
+| `check-readmes.mjs`       | `docs:check`         | A folder has no README, a README misses a file or lists one that is gone, or an inline link or heading link is broken |
+| `check-manifest.mjs`      | `manifest:check`     | `tools-manifest.json` does not match the tools                                                                        |
+
+`manifest:check` and `manifest:generate` read the built server. Run `corepack yarn build` first, or they use old definitions.
 
 ## End-to-end tests
 
@@ -25,13 +27,13 @@ These start the built server as a separate process, so run `corepack yarn build`
 
 ## Other scripts
 
-| File                                                        | Purpose                                                                            |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `generate-manifest.mjs`, `print-manifest.mjs`               | Write or print the tool manifest                                                   |
-| `validate-build.sh`                                         | Check the built files                                                              |
-| `run-bats.mjs`, `test-helper.bash`                          | Run the shell tests                                                                |
-| `deps.sh`, `deps-crossplatform.sh`, `dependency-manager.sh` | Dependency helpers. See the [reference](../docs/dependencies/tooling-reference.md) |
-| `monitor.sh`                                                | Local health reports                                                               |
+| File                                                        | Purpose                                                                                                                                            |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generate-manifest.mjs`, `print-manifest.mjs`               | Write or print the tool manifest                                                                                                                   |
+| `validate-build.sh`                                         | Check the built files                                                                                                                              |
+| `run-bats.mjs`, `test-helper.bash`                          | Run the shell tests                                                                                                                                |
+| `deps.sh`, `deps-crossplatform.sh`, `dependency-manager.sh` | Old dependency helpers. Some call Yarn 1 commands that no longer exist, so read this first: [reference](../docs/dependencies/tooling-reference.md) |
+| `monitor.sh`                                                | Local health reports                                                                                                                               |
 
 ## Rules
 

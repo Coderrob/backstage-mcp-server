@@ -10,5 +10,6 @@
 
 - `main` requires the `build`, `publish-test`, and `dependency-review` jobs to pass. If you rename one, update the repository ruleset too, or no pull request can merge.
 - Pin every action to a full commit and keep the version in a comment.
+- Follow the [release steps](../../docs/dependencies/maintenance-and-upgrades.md#release-steps).
 - A release tag must match the version in `package.json`: `v1.2.3`, or `v1.2.3_` followed by the start of the commit SHA.
 - Update settings are in [`dependabot.yml`](../dependabot.yml) and explained in [maintenance and upgrades](../../docs/dependencies/maintenance-and-upgrades.md).

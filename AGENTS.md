@@ -9,7 +9,7 @@
 
 Generic MCP behavior belongs to `@coderrob/mcp-kernel`, not this repository. `docs/plans` and `docs/architecture/mcp-architecture-analysis.md` are history; do not take current behavior from them.
 
-When you add, remove, or rename a file, or change a rule or limit, update the README of its folder in the same change. `docs:check` rejects folders without a README, unlisted source files, and broken links.
+When you add, remove, or rename a file, or change a rule or limit, update the README of its folder in the same change. `docs:check` rejects folders without a README, files that a README does not list in a table or link, entries for files that are gone, and broken inline links.
 
 ## Contract ownership
 

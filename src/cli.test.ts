@@ -87,6 +87,7 @@ describe('CLI lifecycle', () => {
 
   it('should report a failure when started as the process entrypoint', async () => {
     const argv = process.argv;
+    const logged = vi.spyOn(console, 'error').mockReturnValueOnce(undefined);
     vi.stubEnv('BACKSTAGE_BASE_URL', undefined);
     vi.resetModules();
     process.argv = [process.execPath, fileURLToPath(new URL('./cli.ts', import.meta.url))];
@@ -95,8 +96,11 @@ describe('CLI lifecycle', () => {
       await vi.waitFor(() => {
         expect(process.exitCode).toBe(1);
       });
+      const output = logged.mock.calls.map(([text]) => String(text)).join('');
+      expect(output).toContain('BACKSTAGE_BASE_URL environment variable is required');
     } finally {
       process.argv = argv;
+      logged.mockRestore();
       vi.unstubAllEnvs();
     }
   });

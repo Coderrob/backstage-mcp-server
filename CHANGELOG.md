@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- **Backstage address**: `BACKSTAGE_BASE_URL` must now start with `http://` or `https://`. An address such as `localhost:7007` used to start the server, and then every call failed.
 - **Cancelled calls**: cancelling a call, a timeout, or a shutdown now also ends the Backstage requests that the call has open. Lookups that read many pages stop at once.
 - **Starting through a link**: the command now starts when it is run through a linked path, such as a globally installed package on Linux or macOS. It previously exited without an error and served nothing.
 - **Out-of-date reads**: a lookup that overlaps a Catalog change is no longer cached.
