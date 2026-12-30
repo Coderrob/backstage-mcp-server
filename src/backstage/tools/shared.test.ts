@@ -82,19 +82,28 @@ describe('Catalog tool support', () => {
     expect(toCatalogMcpError(textStatus, 'safe').cause).toEqual(new Error('Backstage request failed with Error'));
   });
 
-  it('should log only the name and system code of other failures', () => {
-    const refused = Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
-    const quoted = Object.assign(new Error('failed'), { code: 'internal details' });
-    const cases = new Map<unknown, string>([
-      [new TypeError('fetch failed', { cause: refused }), 'Backstage request failed with TypeError (ECONNREFUSED)'],
-      [new TypeError('fetch failed', { cause: quoted }), 'Backstage request failed with TypeError'],
-      [new TypeError('"Bearer secret" is an invalid header value.'), 'Backstage request failed with TypeError'],
-      [new SyntaxError('"internal details" is not valid JSON'), 'Backstage request failed with SyntaxError'],
-      ['internal details', 'Backstage request failed'],
-    ]);
-    for (const [error, message] of cases) {
-      expect(toCatalogMcpError(error, 'safe').cause).toEqual(new Error(message));
-    }
+  it.each([
+    {
+      error: new TypeError('fetch failed', {
+        cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }),
+      }),
+      message: 'Backstage request failed with TypeError (ECONNREFUSED)',
+    },
+    {
+      error: new TypeError('fetch failed', { cause: Object.assign(new Error('failed'), { code: 'internal details' }) }),
+      message: 'Backstage request failed with TypeError',
+    },
+    {
+      error: new TypeError('"Bearer secret" is an invalid header value.'),
+      message: 'Backstage request failed with TypeError',
+    },
+    {
+      error: new SyntaxError('"internal details" is not valid JSON'),
+      message: 'Backstage request failed with SyntaxError',
+    },
+    { error: 'internal details', message: 'Backstage request failed' },
+  ])('should log "$message" without quoting the original message', ({ error, message }) => {
+    expect(toCatalogMcpError(error, 'safe').cause).toEqual(new Error(message));
   });
 
   it('should keep failures written by this server', () => {

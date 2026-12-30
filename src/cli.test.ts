@@ -67,7 +67,7 @@ describe('CLI lifecycle', () => {
     runtime.registerSignal(CliShutdownSignal.INTERRUPT, handler);
     expect(runtime.env).toBe(process.env);
     expect(typeof runtime.start).toBe('function');
-    expect(once).toHaveBeenCalledWith(CliShutdownSignal.INTERRUPT, handler);
+    expect(once).toHaveBeenNthCalledWith(1, CliShutdownSignal.INTERRUPT, handler);
     once.mockRestore();
   });
 
@@ -82,7 +82,7 @@ describe('CLI lifecycle', () => {
     handlers.get(CliShutdownSignal.INTERRUPT)?.(CliShutdownSignal.INTERRUPT);
     handlers.get(CliShutdownSignal.TERMINATE)?.(CliShutdownSignal.TERMINATE);
     expect(stop).toHaveBeenCalledTimes(1);
-    expect(stop).toHaveBeenCalledWith(CliShutdownSignal.INTERRUPT);
+    expect(stop).toHaveBeenNthCalledWith(1, CliShutdownSignal.INTERRUPT);
   });
 
   it('should report Error and non-Error startup failures safely', () => {
