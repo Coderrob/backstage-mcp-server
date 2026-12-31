@@ -1,7 +1,8 @@
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target by default. Dependabot branches are in this repository, so this trigger is enough.
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -10,7 +11,7 @@ permissions:
 
 jobs:
   enable-auto-merge:
-    if: github.actor == 'dependabot[bot]' && !github.event.pull_request.draft
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
 
     steps:
