@@ -63,7 +63,7 @@
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "name": "@coderrob/backstage-mcp-server",
-  "packageManager": "yarn@4.18.0",
+  "packageManager": "yarn@4.19.0",
   "sideEffects": false,
   "scripts": {
     "architecture:check": "node scripts/check-source-layout.mjs && madge --circular --extensions ts src",
