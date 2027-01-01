@@ -4,7 +4,7 @@
   "dependencies": {
     "@backstage/catalog-client": "^1.16.5",
     "@backstage/catalog-model": "^1.10.4",
-    "@coderrob/mcp-kernel": "^0.3.0",
+    "@coderrob/mcp-kernel": "^0.3.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "zod": "^4.6.7"

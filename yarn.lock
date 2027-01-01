@@ -214,7 +214,7 @@ __metadata:
     "@backstage/catalog-client": "npm:^1.16.5"
     "@backstage/catalog-model": "npm:^1.10.4"
     "@coderrob/eslint-plugin-zero-tolerance": "npm:^1.2.9"
-    "@coderrob/mcp-kernel": "npm:^0.3.0"
+    "@coderrob/mcp-kernel": "npm:^0.3.1"
     "@eslint/js": "npm:10.0.1"
     "@modelcontextprotocol/client": "npm:^2.6.0"
     "@modelcontextprotocol/inspector": "npm:^2.20.0"
@@ -267,16 +267,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@coderrob/mcp-kernel@npm:^0.3.0":
-  version: 0.3.0
-  resolution: "@coderrob/mcp-kernel@npm:0.3.0"
+"@coderrob/mcp-kernel@npm:^0.3.1":
+  version: 0.3.1
+  resolution: "@coderrob/mcp-kernel@npm:0.3.1"
   dependencies:
     pino: "npm:^10.4.0"
   peerDependencies:
     "@modelcontextprotocol/client": ^2.1.0
     "@modelcontextprotocol/server": ^2.1.0
     zod: ^4.2.0
-  checksum: 10c0/1ca06c85f0c72e6c6f51461c55516faa1356c5e443b0e060fc0f3b16127be09cbb5b208fb87be3abfe33fb4c9a4b4a939f9e23a80542741dee5b76e1ddde85b0
+  checksum: 10c0/58960e16541d9b43152e3089221694e2712c5780df018fccbfcdca6fdb745397842f4aa1c916987d18cdd80c79cb6649d6589586641d7cf9653c29cbe0235504
   languageName: node
   linkType: hard
 

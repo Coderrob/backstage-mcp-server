@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Oversized logs**: an error that holds a whole response body no longer floods the log. This comes from `@coderrob/mcp-kernel` 0.3.1, now the oldest version allowed.
+
 ## 2.0.0 - 2026-12-31
 
 The first version published to npm.
