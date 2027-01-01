@@ -70,6 +70,9 @@ jobs:
       - name: Validate build outputs
         run: yarn build:validate
 
+      - name: Check package contents
+        run: yarn package:check
+
       - name: Validate CommonJS library entry
         run: node -e "const api = require('./dist/index.cjs'); if (typeof api.createMcpServer !== 'function') process.exit(1)"
 

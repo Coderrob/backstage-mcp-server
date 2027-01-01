@@ -54,10 +54,10 @@
     }
   },
   "files": [
-    "dist/**/*",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
+    "dist/cli.cjs",
+    "dist/index.cjs",
+    "dist/index.d.ts",
+    "dist/index.mjs"
   ],
   "license": "GPL-3.0",
   "main": "dist/index.cjs",
@@ -99,6 +99,7 @@
     "monitor:alerts": "sh -c 'bash scripts/monitor.sh alerts'",
     "monitor:dashboard": "sh -c 'bash scripts/monitor.sh dashboard'",
     "monitor:sla": "sh -c 'bash scripts/monitor.sh sla'",
+    "package:check": "node scripts/check-package.mjs",
     "prepublishOnly": "yarn build",
     "start": "node dist/cli.cjs",
     "start:esm": "node dist/cli.mjs",

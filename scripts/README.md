@@ -10,8 +10,9 @@ Commands behind the `package.json` scripts. Run them with `corepack yarn <script
 | `check-knowledge.mjs`     | `docs:check`         | A knowledge article has bad metadata, sources, or links                                                               |
 | `check-readmes.mjs`       | `docs:check`         | A folder has no README, a README misses a file or lists one that is gone, or an inline link or heading link is broken |
 | `check-manifest.mjs`      | `manifest:check`     | `tools-manifest.json` does not match the tools                                                                        |
+| `check-package.mjs`       | `package:check`      | The npm package has an unexpected or missing file, or a bundle is not minified                                        |
 
-`manifest:check` and `manifest:generate` read the built server. Run `corepack yarn build` first, or they use old definitions.
+`manifest:check`, `manifest:generate`, and `package:check` read the built server. Run `corepack yarn build` first, or they use old definitions.
 
 ## End-to-end tests
 

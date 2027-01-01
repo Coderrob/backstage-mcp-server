@@ -27,6 +27,7 @@ corepack yarn install --immutable
 | `corepack yarn test`               | Every colocated Vitest test and 95% per-file coverage                                | Coverage output only    |
 | `corepack yarn test:shell`         | Every maintained Bash helper passes its isolated BATS suite                          | Temporary fixtures only |
 | `corepack yarn build`              | ESM, CommonJS, CLI, and declaration artifacts package successfully                   | Replaces `dist/`        |
+| `corepack yarn package:check`      | The npm package holds only the expected files, and its bundles are minified          | No                      |
 | `corepack yarn manifest:check`     | Checked-in feature manifest matches runtime definitions                              | No                      |
 | `corepack yarn manifest:generate`  | Regenerates the checked-in feature manifest                                          | Yes                     |
 | `corepack yarn test:mcp`           | Contracts plus packaged SDK, every-tool, and Inspector protocol checks               | Replaces `dist/`        |
@@ -105,12 +106,14 @@ Follow the [maintenance and upgrade procedure](../dependencies/maintenance-and-u
 
 ## Build outputs
 
-| Artifact          | Consumer                             |
-| ----------------- | ------------------------------------ |
-| `dist/index.mjs`  | ESM library applications             |
-| `dist/index.cjs`  | CommonJS library applications        |
-| `dist/cli.mjs`    | ESM process execution                |
-| `dist/cli.cjs`    | Package binary and stdio MCP clients |
-| `dist/index.d.ts` | TypeScript library consumers         |
+| Artifact          | Consumer                                      |
+| ----------------- | --------------------------------------------- |
+| `dist/index.mjs`  | ESM library applications                      |
+| `dist/index.cjs`  | CommonJS library applications                 |
+| `dist/cli.mjs`    | `corepack yarn start:esm` only; not published |
+| `dist/cli.cjs`    | Package binary and stdio MCP clients          |
+| `dist/index.d.ts` | TypeScript library consumers                  |
+
+The npm package holds these files except `dist/cli.mjs`, plus `package.json`, `README.md`, and `LICENSE`. `corepack yarn build:dev` also writes source maps, which are never published.
 
 Generated build and coverage directories are not source. Diagnose failures at the earliest failing layer before rerunning the longer black-box gates.

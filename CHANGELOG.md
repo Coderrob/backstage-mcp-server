@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## 2.0.0 - 2026-12-30
+## 2.0.0 - 2026-12-31
 
 The first version published to npm.
 
@@ -25,6 +25,7 @@ The first version published to npm.
 - `validate_entity` publishes a complete JSON Schema for entity fields, and tool results use compact JSON text.
 - Error logs name the HTTP status, error type, or system code of a failed Backstage request, without its response body, URL, or credentials.
 - Updated the Backstage Catalog packages. Zod 3 is no longer installed, which removes the last known advisory from the installed runtime packages.
+- The package contains only the minified bundles, type declarations, README, and license. Source maps and the unused `dist/cli.mjs` are left out.
 - Rewrote the README as a guide to setup, tools, limits, and common problems, and added a README to each source, script, and documentation folder.
 
 ## 1.1.0 - 2026-09-20

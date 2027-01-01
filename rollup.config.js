@@ -27,6 +27,9 @@ import dts from 'rollup-plugin-dts';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'));
+// Published bundles carry no source maps; only `yarn build:dev` writes them.
+const DEVELOPMENT_ENVIRONMENT = 'development';
+const sourcemap = process.env.NODE_ENV === DEVELOPMENT_ENVIRONMENT;
 const CIRCULAR_DEPENDENCY_WARNING = 'CIRCULAR_DEPENDENCY';
 const UNRESOLVED_IMPORT_WARNING = 'UNRESOLVED_IMPORT';
 
@@ -128,7 +131,7 @@ const commonPlugins = [
     declarationMap: false,
     rootDir: './src',
     exclude: ['**/*.test.ts', '**/*.spec.ts'],
-    sourceMap: true,
+    sourceMap: sourcemap,
   }),
 ];
 
@@ -140,7 +143,7 @@ export default [
     output: {
       file: 'dist/index.mjs',
       format: 'es',
-      sourcemap: true,
+      sourcemap,
       exports: 'auto',
     },
     external,
@@ -161,7 +164,7 @@ export default [
     output: {
       file: 'dist/index.cjs',
       format: 'cjs',
-      sourcemap: true,
+      sourcemap,
       exports: 'auto',
     },
     external,
@@ -182,7 +185,7 @@ export default [
     output: {
       file: 'dist/cli.mjs',
       format: 'es',
-      sourcemap: true,
+      sourcemap,
       exports: 'auto',
     },
     external,
@@ -203,7 +206,7 @@ export default [
     output: {
       file: 'dist/cli.cjs',
       format: 'cjs',
-      sourcemap: true,
+      sourcemap,
       exports: 'auto',
     },
     external,
