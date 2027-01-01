@@ -88,6 +88,9 @@ jobs:
       - name: Validate build outputs
         run: yarn build:validate
 
+      - name: Check package contents
+        run: yarn package:check
+
       - name: Publish package
         run: npm publish --access public --provenance
         env:
